@@ -210,5 +210,423 @@
   "health": 3,
   "range": "melee",
   "role": "queen"
+ },
+ {
+  "id": "r_excitable_quickstepper",
+  "version": 1,
+  "name": "Excitable Quick-Stepper",
+  "guild": "Red",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Swift e innesco DESTROYED: 2 danni a tutte le unità adiacenti, anche amiche",
+  "rationale": "Valori del foglio.",
+  "attack": 3,
+  "health": 2,
+  "range": "melee",
+  "role": "knight",
+  "keywords": [
+   "swift"
+  ],
+  "destroyed": [
+   {
+    "kind": "damageAdjacent",
+    "amount": 2
+   }
+  ]
+ },
+ {
+  "id": "r_foundry_quickstepper",
+  "version": 1,
+  "name": "Quick-Stepper of the Foundry",
+  "guild": "Red",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Swift con movimento 5",
+  "rationale": "Valori del foglio. Movimento 5 = +2 sul movimento base 3.",
+  "attack": 2,
+  "health": 4,
+  "range": "melee",
+  "role": "rook",
+  "keywords": [
+   "swift"
+  ],
+  "move": 2
+ },
+ {
+  "id": "r_merkham",
+  "version": 1,
+  "name": "Merkham, Dragon Keeper of the Foundry",
+  "guild": "Red",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 3,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Unique, Flying e abilità attivata su una riga",
+  "rationale": "Valori del foglio. Riga (scelta approvata il 28 nov): una delle 4 direzioni ortogonali da Merkham, fino al primo muro, colpisce anche le unità amiche.",
+  "attack": 3,
+  "health": 5,
+  "range": "melee",
+  "role": "queen",
+  "keywords": [
+   "unique",
+   "flying"
+  ],
+  "abilities": [
+   {
+    "costColored": 0,
+    "costGeneric": 3,
+    "target": "none",
+    "effects": [
+     {
+      "kind": "damageLine",
+      "amount": 1
+     }
+    ],
+    "tap": false
+   }
+  ]
+ },
+ {
+  "id": "r_zavi_kher",
+  "version": 1,
+  "name": "Zavi-Kher, Fiery Elementalist",
+  "guild": "Red",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Unique e innesco ATTACKS che crea un token",
+  "rationale": "Valori del foglio. La casella del token la sceglie il giocatore fra quelle libere adiacenti.",
+  "attack": 1,
+  "health": 4,
+  "range": "melee",
+  "role": "bishop",
+  "keywords": [
+   "unique"
+  ],
+  "attacks": [
+   {
+    "kind": "token",
+    "amount": 0,
+    "stat": "r_fire_elemental"
+   }
+  ]
+ },
+ {
+  "id": "r_jittery_coppersmith",
+  "version": 1,
+  "name": "Jittery Coppersmith",
+  "guild": "Red",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Perilous 2: danni prima dello scambio",
+  "rationale": "Valori del foglio.",
+  "attack": 3,
+  "health": 2,
+  "range": "melee",
+  "role": "pawn",
+  "perilous": 2
+ },
+ {
+  "id": "r_foundry_grenadier",
+  "version": 1,
+  "name": "Foundry Grenadier",
+  "guild": "Red",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Prima unità rossa a distanza; Reposition",
+  "rationale": "2/3 per 2 risorse.",
+  "attack": 2,
+  "health": 3,
+  "range": "ranged",
+  "role": "bishop",
+  "keywords": [
+   "reposition"
+  ]
+ },
+ {
+  "id": "r_slagplate_brute",
+  "version": 1,
+  "name": "Slagplate Brute",
+  "guild": "Red",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 2,
+  "target": "none",
+  "effects": [],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Armor 1 (la colonna Armor del foglio è vuota) e movimento ridotto",
+  "rationale": "3/5 per 3 risorse, movimento 2.",
+  "attack": 3,
+  "health": 5,
+  "range": "melee",
+  "role": "pawn",
+  "armor": 1,
+  "move": -1
+ },
+ {
+  "id": "r_scrap_scavenger",
+  "version": 1,
+  "name": "Scrap Scavenger",
+  "guild": "Red",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Innesco DESTROYED che dà una risorsa al turno successivo",
+  "rationale": "1/2 per 1 risorsa.",
+  "attack": 1,
+  "health": 2,
+  "range": "melee",
+  "role": "pawn",
+  "destroyed": [
+   {
+    "kind": "resourceNext",
+    "amount": 1
+   }
+  ]
+ },
+ {
+  "id": "r_fire_elemental",
+  "version": 1,
+  "name": "Fire Elemental",
+  "guild": "Red",
+  "type": "Ally",
+  "costColored": 0,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Token creato da Zavi-Kher: non sta nei mazzi",
+  "rationale": "2/1 con Swift e movimento 2, dal testo di Zavi-Kher. Il nome è una proposta.",
+  "attack": 2,
+  "health": 1,
+  "range": "melee",
+  "role": "pawn",
+  "keywords": [
+   "token",
+   "swift"
+  ],
+  "move": -1
+ },
+ {
+  "id": "r_pocket_bomb",
+  "version": 1,
+  "name": "Pocket Bomb",
+  "guild": "Red",
+  "type": "Instant",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "enemy",
+  "effects": [
+   {
+    "kind": "damage",
+    "amount": 2
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Fast Action - Champion: il danno viene dal Guildmaster",
+  "rationale": "Costo ed effetto del foglio.",
+  "keywords": [
+   "champion"
+  ]
+ },
+ {
+  "id": "r_determined_charge",
+  "version": 1,
+  "name": "Determined Charge",
+  "guild": "Red",
+  "type": "Instant",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "own",
+  "effects": [
+   {
+    "kind": "mod",
+    "amount": 2,
+    "stat": "attack",
+    "duration": "turn"
+   },
+   {
+    "kind": "mod",
+    "amount": 1,
+    "stat": "swift",
+    "duration": "turn"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Swift dato a un'unità già in campo",
+  "rationale": "Costo ed effetto del foglio. Bersaglio: una tua unità (il foglio non lo dice)."
+ },
+ {
+  "id": "r_wounding_explosion",
+  "version": 1,
+  "name": "Wounding Explosion",
+  "guild": "Red",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 2,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "damageSquare",
+    "amount": 3,
+    "stat": "stun"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Area Small Square (3×3) e unità che non si stappano",
+  "rationale": "Costo ed effetto del foglio. Decisione di Peppe del 28 nov 2026: Small Square = 3×3.",
+  "keywords": [
+   "champion"
+  ]
+ },
+ {
+  "id": "r_rage",
+  "version": 1,
+  "name": "Rage",
+  "guild": "Red",
+  "type": "Instant",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "any",
+  "effects": [
+   {
+    "kind": "double",
+    "amount": 0
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Raddoppio dell'Attacco",
+  "rationale": "Costo ed effetto del foglio."
+ },
+ {
+  "id": "r_motivational_effort",
+  "version": 1,
+  "name": "Motivational Effort",
+  "guild": "Red",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 2,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "draw",
+    "amount": 3
+   },
+   {
+    "kind": "discard",
+    "amount": 2
+   },
+   {
+    "kind": "resourceNext",
+    "amount": 2
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Pesca, scarto a scelta e risorse al turno successivo",
+  "rationale": "Costo ed effetto del foglio."
+ },
+ {
+  "id": "r_scraps_trickfire",
+  "version": 1,
+  "name": "Scraps Trickfire",
+  "guild": "Red",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "enemy",
+  "effects": [
+   {
+    "kind": "damage",
+    "amount": 2
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Artificers",
+  "tests": "Flashback: rigiocata dagli scarti e poi rimossa dal gioco",
+  "rationale": "Costo ed effetto del foglio.",
+  "keywords": [
+   "champion"
+  ],
+  "flashback": 2
+ },
+ {
+  "id": "r_emergency_plating",
+  "version": 1,
+  "name": "Emergency Plating",
+  "guild": "Red",
+  "type": "Instant",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "own",
+  "effects": [
+   {
+    "kind": "mod",
+    "amount": 2,
+    "stat": "armor",
+    "duration": "turn"
+   }
+  ],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Armor temporaneo",
+  "rationale": "Armor 2 per un turno a 1 risorsa."
+ },
+ {
+  "id": "r_overdrive",
+  "version": 1,
+  "name": "Overdrive",
+  "guild": "Red",
+  "type": "Instant",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "own",
+  "effects": [
+   {
+    "kind": "unexhaust",
+    "amount": 0
+   }
+  ],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Unexhaust: l'unità stappata può muovere e attaccare di nuovo",
+  "rationale": "Decisione di Peppe del 28 nov 2026: un'unità stappata può attaccare di nuovo."
  }
 ]

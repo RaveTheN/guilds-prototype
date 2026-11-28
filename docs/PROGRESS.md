@@ -1,7 +1,7 @@
 # Avanzamento — prototipo Guilds
 
 ## Traguardo corrente
-**M4 – Configurazione e varianti: completato per la famiglia P01** (14 nov 2026). M5 (tema curato con Blender) non iniziato.
+**M4 – Configurazione e varianti: completato per la famiglia P01** (14 nov 2026). M5 (tema curato con Blender) fatto il 15 nov 2026, da provare a schermo.
 Per avviare: `README.md`.
 
 ## Dati della sezione 0
@@ -18,7 +18,7 @@ Per avviare: `README.md`.
 | M2 Scena Unity | fatto | compilazione e `BatchCheck` in Unity 6000.3.10f1: OK |
 | M3 Partita minima | fatto | Play mode avviato in batch: avvio, board, token, partita guidata, export del resoconto senza eccezioni |
 | M4 Configurazione e varianti | fatto per P01 | validazioni e varianti coperte dai test; **schermate non viste** |
-| M5 Board curata | non iniziato | — |
+| M5 Board curata | fatto, non eseguito in Unity | tema «fantasy», `tools/blender/build_theme.py`, anteprime in `docs/` |
 
 ## Correzioni dopo la prima prova di Peppe (14 nov 2026, v0.4.1)
 | Difetto segnalato | Che cosa è cambiato |
@@ -137,6 +137,48 @@ Nuova scelta di «Assalto»: attivo anche contro i Guildmaster, ma non Guildmast
 
 ## Otto alleati nuovi e carte in gioco in 3D (15 nov 2026, v0.13.0)
 Richiesta di Peppe. Due alleati di test in più per gilda (un difensore «pedone» e un attaccante «regina» ciascuna; valori proposti, nessuna fonte li fissa): 40 carte in tutto. I mazzi «con alleati» hanno ora 9 risorse, 4 carte ×2 e 4 alleati ×2. Le carte risorsa e gli oggetti in gioco compaiono come lastre 3D accanto alla board, dal lato della Torre di chi li ha giocati: tappate se ruotate, clic per vederle in grande. I pannelli 2D del tavolo restano. Parte 3D compilata, **non eseguita in Unity**: posizione, orientamento e inquadratura sono da verificare a schermo.
+
+## M5 – Tema «fantasy» e pezzi degli scacchi (15 nov 2026, v0.14.0)
+Richiesta di Peppe: medieval fantasy, poco simmetrico. `tools/blender/build_theme.py`, eseguito da Blender senza interfaccia, genera 23 modelli del tema (4 pavimenti, 3 muri in rovina, 3 altopiani, 2 Jungle, tana del mostro, base della Torre, Torre, mostro, segnalino generico, terreno, 5 decorazioni) e 6 pezzi degli scacchi, più due anteprime: `docs/tema_fantasy_anteprima.png` e `docs/pezzi_anteprima.png`. Il tema «semplice» resta selezionabile.
+
+Che cosa fa il gioco coi modelli: parti con colore proprio (`usemtl`), più varianti per tipo di casella e un quarto di giro diverso per casella, terreno e decorazioni attorno alla board (mai dal lato delle carte), Torre col colore del giocatore. Con le regole degli scacchi la pedina di un alleato è il suo pezzo, e la sua carta resta sul tavolo 3D con lo stesso pezzo sopra (prova: preset P03b, evoca un alleato e scegli il pezzo).
+
+Verifica: i modelli li ho guardati nelle anteprime rese da Blender; verso delle facce e altezze controllati sui file. La parte Unity è compilata, **non eseguita in Unity**: luci, colori e posizione del pezzo sulla carta sono da verificare a schermo. I Guildmaster restano con le loro miniature.
+
+## Carte del foglio «Cards - new version» (28 nov 2026, v0.15.0)
+Richiesta di Peppe: leggere `Cards -  new version.xlsx` (OneDrive, fuori dal repository), proporre le carte mancanti per arrivare a 8 unità e 8 azioni per gilda, poi implementarle. Neutri esclusi. Le carte di prova «(test)» restano; i Guildmaster non sono stati toccati, anche se nel foglio hanno valori diversi.
+
+**Che cosa c'è ora**: 64 carte nuove (8 unità + 8 azioni per gilda) più il token di Zavi-Kher: 105 carte in tutto, catalogo in `docs/CARDS.md`. Quattro mazzi nuovi, `deck_<gilda>_nuove_alleati`: 10 risorse e una copia di ognuna delle 16 carte. Valgono nei preset con gli alleati (P02, P03 e varianti).
+
+**Carte proposte e approvate** (non stanno nel foglio): Foundry Grenadier, Slagplate Brute, Scrap Scavenger, Emergency Plating, Overdrive (rosse); Gutter Informant, Crippling Lurker, Blinding Powder (gialle); Hamlet's Trailhound, Wildwind Falconer, Hunter's Net, Regrowth (verdi); Stormcaller Novice (blu). Nomi proposti per le carte blu senza nome: Ordan, Shield of the Dean; Vortex Adept; Tower's Mender; Dismissal. Il token si chiama Fire Elemental.
+
+**Decisioni di Peppe del 28 nov 2026**
+- Flying: attraversa muri, alture e unità e può fermarsi anche sui muri. La possono attaccare solo le unità che volano o che attaccano a distanza; chi è in mischia non la raggiunge, ma le restituisce i danni quando è lei ad attaccarlo da vicino. Carte e abilità la colpiscono normalmente.
+- Thieflings Lead: al posto di «exhaust», può scegliere di non attaccare; se lo fa, aggiunge 1 risorsa del colore avversario.
+- Le abilità degli alleati sono attivabili sempre, salvo ciò che dice il costo. Anointer's Apprentice: Tap e G. Acyrem: Tap + UU. Un'abilità che chiede il tap non si usa nel turno in cui l'unità entra (entra tappata, oppure pronta ma con debolezza da evocazione), salvo Swift o la variante «entrano pronti».
+- Unexhaust: l'unità stappata può anche attaccare di nuovo.
+- Chromatic Doubling raddoppia le risorse già prodotte e non spese: una carta risorsa si può tappare senza giocare nulla e la risorsa resta in un pool fino a fine turno.
+- Frost dura finché non viene rimossa e non si può assegnare al Guildmaster avversario. Un'unità sotto Root o Frost non viene spinta né scambiata di posto; Acyrem bloccato non si sposta ma fa i danni lo stesso.
+- Ordan è 1/4 e prende sempre i danni delle unità amiche adiacenti.
+- Small Square = 3×3. Time Conundrum: deve essere la prima azione giocata nel turno, ma prima si può fare altro; nel turno extra tutto si stappa. Unexpected Comeback: 1 danno permanente.
+- Stealth e Taunt valgono solo per gli attacchi; Stealth annulla tutto lo scambio; Perilous di chi difende vale solo a contatto.
+- Quando una carta lascia una scelta, sceglie il giocatore: la preda di Deadly Roofdroppers, l'unità curata dall'Anointer's Apprentice, la casella del token di Zavi-Kher. Con una sola possibilità non si chiede nulla.
+- Mostri: quando uno è sconfitto, il prossimo del mazzo prende il suo posto (ora è il default di «Quando un mostro è sconfitto»; «resta come ostacolo» resta come variante).
+- Letture approvate senza modifiche: costo N = 1 risorsa della gilda + N-1 generiche; riga di Merkham in una delle 4 direzioni; spinta di Arrest the Advance in una delle 8 direzioni; Nagan attacca a distanza e in mischia.
+
+**Motore** (`Assets/Guilds/Core`): parole chiave Flying, Taunt, Stealth, Unique, Reposition, Perilous X, Armor X e modificatore al movimento; inneschi «entra», «distrutta», «attacca»; abilità attivate degli alleati; token; bersagli multipli e carte con due caselle; scelte a metà risoluzione, di carte o di una casella (nuova fase «Scelta»); Flashback e carte rimosse dal gioco; turno extra; carta che neutralizza una carta in pila; oggetti assegnati a un'unità qualsiasi. Tutti i danni passano da un solo punto (`Hurt`), dove valgono Armor, Venomous, Reposition, il rallentamento del Crippling Lurker e l'unità che protegge le vicine.
+
+**Scorciatoie dichiarate** (nel codice: `shortcut:`): con la linea di vista a zone un'unità ferma su un muro non vede e non è vista; si chiede una scelta alla volta (oggi nessuna carta ne apre due insieme).
+
+**Cambia anche per le carte vecchie**: il pool delle risorse si svuota a fine turno per entrambi i giocatori (prima solo per chi era di turno); i mazzi ottimizzati, quando le carte sono più dei posti, prendono prima le carte nuove e poi quelle di prova; un mostro sconfitto è rimpiazzato dal prossimo del mazzo (P04).
+
+**Pagina dei mazzi** (pulsante «PAGINA DEI MAZZI» nella configurazione, al posto della vecchia scheda): a tutto schermo. Elenco di tutti i mazzi con «a G1», «a G2», «Copia e modifica»; per i mazzi tuoi anche «Modifica» ed «Elimina». Mazzo nuovo vuoto per ognuno dei quattro Guildmaster. Nell'editor: copie con + e −, conteggio di risorse, alleati e altre carte, carta intera col «?», «Riempi da solo fino a N carte» (N = minimo del preset), «Svuota». I mazzi salvati stanno in `data/decks/user` e si scelgono anche coi pulsanti G1 e G2 della configurazione.
+
+**Mazzi da 60 carte e mano da 7**: si può. Nel preset (alla prima modifica ne nasce una copia tua) porta «Mano iniziale» a 7 e «Carte minime nel mazzo» a 60; poi o accendi «Mazzi ottimizzati per il preset», che li costruisce da 60, o nella pagina dei mazzi usi «Riempi da solo fino a 60 carte» e ritocchi a mano. Coperto da un test con partita simulata.
+
+**Interfaccia di gioco**: pulsanti per le abilità di ogni propria unità; bersagli oltre il primo e seconda casella sulla board; riquadro a destra per direzione, X e unità da riportare in campo; le carte da scegliere (mano propria, mano avversaria, cima del mazzo) compaiono al posto della mano; le caselle da scegliere (preda, cura, token) si accendono di blu sulla board; le carte col Flashback compaiono dopo la mano con la scritta «DAGLI SCARTI»; tasto T accanto a ogni carta risorsa pronta; spunta «rinuncia all'attacco» per Thieflings Lead; Stealth, Armor, veleno e Frost nell'etichetta dell'unità.
+
+Verifica: `dotnet test tests` 98 su 98 (`tests/NewCardsTests.cs`: ogni meccanica almeno una volta, 21 partite simulate coi mazzi nuovi, una con mazzi da 60). Gli script dell'interfaccia compilano contro le librerie di Unity 6000.3.10f1; **non eseguiti in Unity**: la pagina dei mazzi, i pulsanti nuovi e la leggibilità dei testi lunghi sulle carte sono da verificare a schermo. Le domande D48–D55 sono chiuse in `docs/OPEN_QUESTIONS.md`.
 
 ## Che cosa funziona
 - Logica in `Assets/Guilds/Core` (assembly con `noEngineReferences`), compilata anche da `core/Guilds.Core.csproj`.

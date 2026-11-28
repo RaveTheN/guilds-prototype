@@ -17,7 +17,7 @@ public class CatalogTest
         var sb = new StringBuilder();
         sb.AppendLine("# Catalogo delle carte — Guilds prototipo").AppendLine();
         sb.AppendLine("Generato da `dotnet test` a partire da `data/cards/`. Non modificare a mano: cambia `tools/gen_content.py` e rilancia.").AppendLine();
-        sb.AppendLine("Tutte le carte sono **carte di test proposte**, non canon. Il testo è generato dagli effetti eseguibili, quindi coincide con la logica.").AppendLine();
+        sb.AppendLine("Le carte con «(test)» nel nome sono **carte di test proposte**, non canon; le altre vengono dal foglio «Cards - new version.xlsx» o sono proposte approvate (l'origine è scritta su ogni carta). Il testo è generato dagli effetti eseguibili, quindi coincide con la logica.").AppendLine();
         foreach (var grp in R.CardVersions.Values.SelectMany(v => v).GroupBy(c => c.Guild))
         {
             sb.AppendLine($"## Gilda {Names.Guild(grp.Key)}").AppendLine();
@@ -41,6 +41,6 @@ public class CatalogTest
         foreach (var k in R.Decks)
             sb.AppendLine($"- **{k.Name}** (`{k.Id}` v{k.Version}), Guildmaster {R.AnyVersion(k.Guildmaster).Name}: " + string.Join(", ", k.Cards.Select(e => $"{e.Count}× {R.AnyVersion(e.Card).Name}")));
         File.WriteAllText(Path.Combine(d.FullName, "docs", "CARDS.md"), sb.ToString());
-        Assert.Equal(40, R.CardVersions.Count);
+        Assert.Equal(105, R.CardVersions.Count); // 40 di prova + 64 nuove + il token di Zavi-Kher
     }
 }

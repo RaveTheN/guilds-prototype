@@ -1,6 +1,6 @@
 # Resoconto partita — Guilds prototipo
 
-- Versione prototipo: 0.13.0 (M4+)
+- Versione prototipo: 0.15.0 (M5)
 - Preset: P01m — Duello — spostamento in risposta col solo tap (clone di P01) — TEST PARZIALE
 - Mappa: mappa_8x8 (originale)
 - Simbolo gilda gialla: stivale
@@ -55,7 +55,7 @@
 - Vittoria distruggendo la Torre: no
 - Mostri (caselle M): inerti
 - Vita dei mostri: persistente
-- Quando un mostro è sconfitto: resta
+- Quando un mostro è sconfitto: nuovo
 - Mostro della cura (sconfitto: il Guildmaster di chi lo sconfigge si cura) — carte nel mazzo dei mostri: 4
 - Mostro «cura»: punti vita: 4
 - Mostro «cura»: danno restituito a chi è a contatto: 1
@@ -181,8 +181,8 @@ nota di prova
 - T4 [auto] G1 pesca una carta.
 - T4 Dalia Shadowstep usa la sua abilità su Fiaran Rushblood (costo [Stivale]).
 - T4 G2 passa.
-- T4 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 14/20).
 - T4 [auto] Fiaran Rushblood riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T4 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 14/20).
 - T4 G1 gioca Essenza gialla (entra pronta).
 - T4 G1 gioca Toxic Shiv (test) su Fiaran Rushblood (costo [Stivale]).
 - T4 G2 passa.
@@ -236,8 +236,8 @@ nota di prova
 - T7 Fiaran Rushblood usa la sua abilità verso C2 (costo [Bomba]).
 - T7 Dalia Shadowstep usa la sua abilità su Fiaran Rushblood (costo [Stivale]).
 - T7 G2 passa.
-- T7 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 4/20).
 - T7 [auto] Fiaran Rushblood riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T7 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 4/20).
 - T7 G1 passa.
 - T7 Bomba di Fiaran: Croce su C2, 2 danni a Dalia Shadowstep (Salute 3/20).
 - T7 G2 gioca Flame Gauntlet (test) (costo 1[Bomba]).

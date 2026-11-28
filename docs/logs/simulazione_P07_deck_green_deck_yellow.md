@@ -1,6 +1,6 @@
 # Resoconto partita — Guilds prototipo
 
-- Versione prototipo: 0.13.0 (M4+)
+- Versione prototipo: 0.15.0 (M5)
 - Preset: P07 — Linea di vista a zone (clone di P01) — TEST PARZIALE
 - Mappa: mappa_8x8 (originale)
 - Simbolo gilda gialla: stivale
@@ -55,7 +55,7 @@
 - Vittoria distruggendo la Torre: no
 - Mostri (caselle M): inerti
 - Vita dei mostri: persistente
-- Quando un mostro è sconfitto: resta
+- Quando un mostro è sconfitto: nuovo
 - Mostro della cura (sconfitto: il Guildmaster di chi lo sconfigge si cura) — carte nel mazzo dei mostri: 4
 - Mostro «cura»: punti vita: 4
 - Mostro «cura»: danno restituito a chi è a contatto: 1
@@ -165,8 +165,8 @@ nota di prova
 - T3 [auto] G2 pesca una carta.
 - T3 Dalia Shadowstep usa la sua abilità su Senya Windseeker (costo [Stivale]).
 - T3 G1 passa.
-- T3 Lama di Dalia: 1 danni a Senya Windseeker (Salute 17/20).
 - T3 [auto] Senya Windseeker riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T3 Lama di Dalia: 1 danni a Senya Windseeker (Salute 17/20).
 - T3 G2 gioca Essenza gialla (entra pronta).
 - T3 G2 gioca Polvere accecante (test) su Senya Windseeker (costo [Stivale]).
 - T3 G1 passa.
@@ -249,8 +249,8 @@ nota di prova
 - T8 G1 gioca Hunter's Net (test) su Dalia Shadowstep (costo 1[Arco]).
 - T8 Dalia Shadowstep usa la sua abilità su Senya Windseeker (costo [Stivale]).
 - T8 G1 passa.
-- T8 Lama di Dalia: 1 danni a Senya Windseeker (Salute 5/20).
 - T8 [auto] Senya Windseeker riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T8 Lama di Dalia: 1 danni a Senya Windseeker (Salute 5/20).
 - T8 G2 passa.
 - T8 Hunter's Net (test): Dalia Shadowstep non può muoversi fino alla fine del turno 9.
 - T8 G1 gioca Essenza verde (entra pronta).
@@ -274,8 +274,8 @@ nota di prova
 - T9 Freccia di Senya: 1 danni a Dalia Shadowstep (Salute 7/20).
 - T9 Freccia di Senya: cura 1 a Senya Windseeker (Salute 4/20).
 - T9 G1 passa.
-- T9 Lama di Dalia: 1 danni a Senya Windseeker (Salute 3/20).
 - T9 [auto] Senya Windseeker riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T9 Lama di Dalia: 1 danni a Senya Windseeker (Salute 3/20).
 - T9 G2 gioca Venom Blades (test) (costo 1[Stivale]).
 - T9 G1 passa.
 - T9 Venom Blades (test) è assegnato a Dalia Shadowstep.
@@ -315,8 +315,8 @@ nota di prova
 - T11 [auto] Senya Windseeker non restituisce danni (difensore a distanza, F1-33).
 - T11 Dalia Shadowstep usa la sua abilità su Senya Windseeker (costo [Stivale]).
 - T11 G1 passa.
-- T11 Lama di Dalia: 1 danni a Senya Windseeker (Salute 2/20).
 - T11 [auto] Senya Windseeker riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T11 Lama di Dalia: 1 danni a Senya Windseeker (Salute 2/20).
 - T11 G2 dichiara la fine del turno: finestra di risposta di fine turno.
 - T11 G1 passa.
 - T11 G2 termina il turno. Risorse non spese perse (F1-45).
@@ -326,8 +326,8 @@ nota di prova
 - T12 Senya Windseeker usa la sua abilità su Dalia Shadowstep (costo [Arco]).
 - T12 Dalia Shadowstep usa la sua abilità su Senya Windseeker (costo [Stivale]).
 - T12 G1 passa.
-- T12 Lama di Dalia: 1 danni a Senya Windseeker (Salute 0/20).
 - T12 [auto] Senya Windseeker riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T12 Lama di Dalia: 1 danni a Senya Windseeker (Salute 0/20).
 - T12 [auto] Fine partita: vince G2. Senya Windseeker è stato sconfitto (F1-54).
 
 ## Configurazione completa (copia)

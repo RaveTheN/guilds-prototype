@@ -1,0 +1,76 @@
+{
+ "id": "deck_green_nuove_alleati",
+ "name": "Mazzo verde carte nuove (Hunters)",
+ "version": 1,
+ "guildmaster": "gm_senya",
+ "cards": [
+  {
+   "card": "res_green",
+   "count": 10
+  },
+  {
+   "card": "g_anointers_apprentice",
+   "count": 1
+  },
+  {
+   "card": "g_borders_explorer",
+   "count": 1
+  },
+  {
+   "card": "g_uspral",
+   "count": 1
+  },
+  {
+   "card": "g_nagan",
+   "count": 1
+  },
+  {
+   "card": "g_outpost_guard",
+   "count": 1
+  },
+  {
+   "card": "g_hamlets_harvester",
+   "count": 1
+  },
+  {
+   "card": "g_hamlets_trailhound",
+   "count": 1
+  },
+  {
+   "card": "g_wildwind_falconer",
+   "count": 1
+  },
+  {
+   "card": "g_arrest_the_advance",
+   "count": 1
+  },
+  {
+   "card": "g_inspiring_faith",
+   "count": 1
+  },
+  {
+   "card": "g_call_the_wildwind",
+   "count": 1
+  },
+  {
+   "card": "g_reinforcement_scales",
+   "count": 1
+  },
+  {
+   "card": "g_enlarge",
+   "count": 1
+  },
+  {
+   "card": "g_chromatic_doubling",
+   "count": 1
+  },
+  {
+   "card": "g_hunters_net2",
+   "count": 1
+  },
+  {
+   "card": "g_regrowth2",
+   "count": 1
+  }
+ ]
+}

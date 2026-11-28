@@ -1,6 +1,6 @@
 # Resoconto partita — Guilds prototipo
 
-- Versione prototipo: 0.13.0 (M4+)
+- Versione prototipo: 0.15.0 (M5)
 - Preset: P04 — Mostri attivi (clone di P01) — TEST PARZIALE
 - Mappa: mappa_8x8 (originale)
 - Simbolo gilda gialla: stivale
@@ -55,7 +55,7 @@
 - Vittoria distruggendo la Torre: no
 - Mostri (caselle M): attivi
 - Vita dei mostri: persistente
-- Quando un mostro è sconfitto: resta
+- Quando un mostro è sconfitto: nuovo
 - Mostro della cura (sconfitto: il Guildmaster di chi lo sconfigge si cura) — carte nel mazzo dei mostri: 4
 - Mostro «cura»: punti vita: 4
 - Mostro «cura»: danno restituito a chi è a contatto: 1
@@ -170,8 +170,8 @@ nota di prova
 - T3 Polvere accecante (test): Fiaran Rushblood -2 attack fino alla fine del turno 3.
 - T3 Dalia Shadowstep usa la sua abilità su Fiaran Rushblood (costo [Stivale]).
 - T3 G1 passa.
-- T3 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 17/20).
 - T3 [auto] Fiaran Rushblood riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T3 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 17/20).
 - T3 Dalia Shadowstep si tappa e muove: B5 → B4 → A3.
 - T3 G1 passa.
 - T3 [auto] Fiaran Rushblood riceve un segnalino veleno da Dalia Shadowstep (Venomous).

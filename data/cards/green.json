@@ -213,5 +213,443 @@
   "keywords": [
    "swift"
   ]
+ },
+ {
+  "id": "g_anointers_apprentice",
+  "version": 1,
+  "name": "Anointer's Apprentice",
+  "guild": "Green",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "Evocazione accanto a una tua unità, cura all'ingresso, due abilità attivate",
+  "rationale": "Decisione di Peppe del 28 nov 2026: le due abilità costano Tap e G. Con più unità amiche ferite adiacenti, il giocatore sceglie quale curare all'ingresso.",
+  "attack": 1,
+  "health": 6,
+  "range": "melee",
+  "role": "pawn",
+  "keywords": [
+   "nearFriend"
+  ],
+  "enters": [
+   {
+    "kind": "healAdjacent",
+    "amount": 2
+   }
+  ],
+  "abilities": [
+   {
+    "costColored": 0,
+    "costGeneric": 0,
+    "target": "any",
+    "effects": [
+     {
+      "kind": "heal",
+      "amount": 1
+     }
+    ],
+    "tap": true
+   },
+   {
+    "costColored": 1,
+    "costGeneric": 0,
+    "target": "any",
+    "effects": [
+     {
+      "kind": "heal",
+      "amount": 1
+     }
+    ],
+    "tap": false
+   }
+  ]
+ },
+ {
+  "id": "g_borders_explorer",
+  "version": 1,
+  "name": "Borders Explorer",
+  "guild": "Green",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "Reposition e abilità che tappa l'unità",
+  "rationale": "Valori del foglio.",
+  "attack": 1,
+  "health": 4,
+  "range": "ranged",
+  "role": "bishop",
+  "keywords": [
+   "reposition"
+  ],
+  "abilities": [
+   {
+    "costColored": 0,
+    "costGeneric": 0,
+    "target": "any",
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 1
+     }
+    ],
+    "tap": true
+   }
+  ]
+ },
+ {
+  "id": "g_uspral",
+  "version": 1,
+  "name": "Uspral, Dragon Keeper of the Hamlet",
+  "guild": "Green",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 3,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "Unique, Flying e Perilous 3",
+  "rationale": "Valori del foglio.",
+  "attack": 4,
+  "health": 4,
+  "range": "melee",
+  "role": "queen",
+  "keywords": [
+   "unique",
+   "flying"
+  ],
+  "perilous": 3
+ },
+ {
+  "id": "g_nagan",
+  "version": 1,
+  "name": "Nagan, Noxious Dagger",
+  "guild": "Green",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "Attacco in mischia e a distanza; Venomous temporaneo",
+  "rationale": "Valori del foglio. Melee/Ranged: attacca a distanza e restituisce in mischia, Attacco 2 in entrambi i casi (approvato il 28 nov).",
+  "attack": 2,
+  "health": 5,
+  "range": "melee",
+  "role": "rook",
+  "keywords": [
+   "unique",
+   "dual"
+  ],
+  "altAttack": 2,
+  "abilities": [
+   {
+    "costColored": 2,
+    "costGeneric": 0,
+    "target": "self",
+    "effects": [
+     {
+      "kind": "mod",
+      "amount": 1,
+      "stat": "venomous",
+      "duration": "nextTurn"
+     }
+    ],
+    "tap": false
+   }
+  ]
+ },
+ {
+  "id": "g_outpost_guard",
+  "version": 1,
+  "name": "Outpost Guard",
+  "guild": "Green",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "Taunt a distanza con movimento +2",
+  "rationale": "Valori del foglio.",
+  "attack": 2,
+  "health": 6,
+  "range": "ranged",
+  "role": "pawn",
+  "keywords": [
+   "taunt"
+  ],
+  "move": 2
+ },
+ {
+  "id": "g_hamlets_harvester",
+  "version": 1,
+  "name": "Hamlet's Harvester",
+  "guild": "Green",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "Abilità che produce una risorsa",
+  "rationale": "Valori del foglio.",
+  "attack": 1,
+  "health": 2,
+  "range": "melee",
+  "role": "pawn",
+  "abilities": [
+   {
+    "costColored": 0,
+    "costGeneric": 0,
+    "target": "none",
+    "effects": [
+     {
+      "kind": "addResource",
+      "amount": 1
+     }
+    ],
+    "tap": true
+   }
+  ]
+ },
+ {
+  "id": "g_hamlets_trailhound",
+  "version": 1,
+  "name": "Hamlet's Trailhound",
+  "guild": "Green",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Unità verde veloce in mischia",
+  "rationale": "2/2 per 1 risorsa, movimento 4.",
+  "attack": 2,
+  "health": 2,
+  "range": "melee",
+  "role": "knight",
+  "keywords": [
+   "swift"
+  ],
+  "move": 1
+ },
+ {
+  "id": "g_wildwind_falconer",
+  "version": 1,
+  "name": "Wildwind Falconer",
+  "guild": "Green",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Innesco ENTERS: pesca una carta",
+  "rationale": "1/3 per 2 risorse.",
+  "attack": 1,
+  "health": 3,
+  "range": "ranged",
+  "role": "bishop",
+  "enters": [
+   {
+    "kind": "draw",
+    "amount": 1
+   }
+  ]
+ },
+ {
+  "id": "g_arrest_the_advance",
+  "version": 1,
+  "name": "Arrest the Advance",
+  "guild": "Green",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "push",
+    "amount": 4
+   }
+  ],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "Spinta di tutte le unità nemiche in una direzione",
+  "rationale": "Costo del foglio. Lettura approvata il 28 nov: una delle 8 direzioni; ogni unità nemica, Guildmaster compreso, è spinta finché può, al massimo 4 caselle."
+ },
+ {
+  "id": "g_inspiring_faith",
+  "version": 1,
+  "name": "Inspiring Faith",
+  "guild": "Green",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "own",
+  "effects": [
+   {
+    "kind": "mod",
+    "amount": 2,
+    "stat": "attack",
+    "duration": "turn"
+   },
+   {
+    "kind": "modMore",
+    "amount": 2,
+    "stat": "attack",
+    "duration": "turn"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "Due bersagli amici",
+  "rationale": "Costo ed effetto del foglio.",
+  "moreMax": 1,
+  "moreKind": "own"
+ },
+ {
+  "id": "g_call_the_wildwind",
+  "version": 1,
+  "name": "Call the Wildwind",
+  "guild": "Green",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 2,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "healSquare",
+    "amount": 3
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "Cura ad area 3×3 e Unexhaust",
+  "rationale": "Costo ed effetto del foglio."
+ },
+ {
+  "id": "g_reinforcement_scales",
+  "version": 1,
+  "name": "Reinforcement Scales",
+  "guild": "Green",
+  "type": "Item",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "own",
+  "effects": [
+   {
+    "kind": "mod",
+    "amount": 3,
+    "stat": "health",
+    "duration": "permanent"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "Oggetto assegnato a un'unità qualsiasi, non solo al Guildmaster",
+  "rationale": "Costo ed effetto del foglio."
+ },
+ {
+  "id": "g_enlarge",
+  "version": 1,
+  "name": "Enlarge",
+  "guild": "Green",
+  "type": "Instant",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "own",
+  "effects": [
+   {
+    "kind": "mod",
+    "amount": 3,
+    "stat": "attack",
+    "duration": "turn"
+   },
+   {
+    "kind": "mod",
+    "amount": 3,
+    "stat": "health",
+    "duration": "turn"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "+3/+3 a velocità istantanea",
+  "rationale": "Costo ed effetto del foglio."
+ },
+ {
+  "id": "g_chromatic_doubling",
+  "version": 1,
+  "name": "Chromatic Doubling",
+  "guild": "Green",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "doublePool",
+    "amount": 0
+   }
+  ],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Hunters",
+  "tests": "Carte risorsa tappate a mano e pool delle risorse",
+  "rationale": "Decisione di Peppe del 28 nov 2026: raddoppia le risorse non spese già prodotte, colore per colore."
+ },
+ {
+  "id": "g_hunters_net2",
+  "version": 1,
+  "name": "Hunter's Net",
+  "guild": "Green",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "enemy",
+  "effects": [
+   {
+    "kind": "root",
+    "amount": 0
+   }
+  ],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Root, già nel motore",
+  "rationale": "Come la carta di prova con lo stesso nome."
+ },
+ {
+  "id": "g_regrowth2",
+  "version": 1,
+  "name": "Regrowth",
+  "guild": "Green",
+  "type": "Instant",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "own",
+  "effects": [
+   {
+    "kind": "heal",
+    "amount": 3
+   }
+  ],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Cura istantanea su un bersaglio",
+  "rationale": "3 punti per 1 risorsa."
  }
 ]

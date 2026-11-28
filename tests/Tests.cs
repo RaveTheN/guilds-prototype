@@ -796,6 +796,17 @@ public class Tests
     }
 
     [Fact]
+    public void Tema_fantasy_e_pezzi_degli_scacchi_hanno_tutti_i_file()
+    {
+        var dir = Path.Combine(Root, "themes", "fantasy");
+        var models = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Path.Combine(dir, "theme.json")), "\"(models/[^\"]+\\.obj)\"").Select(x => x.Groups[1].Value).ToList();
+        Assert.True(models.Count >= 20);
+        Assert.All(models, f => Assert.True(File.Exists(Path.Combine(dir, f)), f));
+        foreach (var role in new[] { "pawn", "rook", "knight", "bishop", "queen", "king" })   // i ruoli usati dalle regole degli scacchi
+            Assert.True(File.Exists(Path.Combine(Root, "themes", "semplice", "models", "pieces", role + ".obj")), role);
+    }
+
+    [Fact]
     public void Mostri_tre_tipi_mazzo_e_vita_ripristinata()
     {
         var g = New("deck_red", "deck_yellow", preset: "P04", pos0: "F4", pos1: "A4");
@@ -943,7 +954,8 @@ public class Tests
         d = R.OptimizedDeck("gm_fiaran", R.PresetById("P02"));
         Assert.Empty(R.ValidateDeck(d, R.PresetById("P02")));
         Assert.Equal((25, 9), (d.Cards.Sum(e => e.Count), d.Cards[0].Count));
-        Assert.Equal(4, d.Cards.Count(e => R.AnyVersion(e.Card).Type == CardType.Ally));      // con alleati
+        Assert.Equal(8, d.Cards.Count(e => R.AnyVersion(e.Card).Type == CardType.Ally));      // con alleati: gli 8 nuovi, che passano davanti a quelli di prova
+        Assert.DoesNotContain(d.Cards, e => R.AnyVersion(e.Card).Keywords.Contains("token")); // i token non stanno nei mazzi
         var big = Json.Clone(R.PresetById("P02")); big.Numbers["deckMin"] = 40;
         d = R.OptimizedDeck("gm_fiaran", big);
         Assert.Empty(R.ValidateDeck(d, big));

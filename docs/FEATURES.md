@@ -79,8 +79,8 @@ Stato di implementazione: da `data/features/impl_status.json` (aggiornato a M4, 
 | F1-36 | Linea di vista geometrica tra angoli delle caselle. | L |  | F4b-03 | F4C-03 | implementato | P01 (variante LOS-G) |
 | F1-37 | Unità nemiche che bloccano la linea di vista. | L |  | F1-36 | F4C-03 | implementato | P01 (variante LOS-G; con solo eroe non c'è un terzo corpo che blocchi) |
 | F1-38 | Linea di vista vietata direttamente tra le due zone di evocazione; può partire o terminare nell’highground. | L |  | F1-36, zone dalla mappa | F4C-03 | parziale: regola highground implementata; divieto fra zone di evocazione inattivo (zone non definite nella mappa) | P01 (variante LOS-G; richiede la mappa) |
-| F1-39 | Effetti ad area con forme e caselle interessate. | L |  | nessuna rilevata | nessuna rilevata | parziale: solo la Croce dell'abilità di Fiaran, forma ipotizzata (H21) | P01 (rinviata) |
-| F1-40 | Effetti lungo una riga o colonna davanti all’unità. | L |  | nessuna rilevata | nessuna rilevata | non implementato |  (rinviata) |
+| F1-39 | Effetti ad area con forme e caselle interessate. | L |  | nessuna rilevata | nessuna rilevata | parziale: Croce (H21), quadrato 3×3 («Small Square», deciso il 28 nov 2026) e riga in una direzione, sulle carte che li usano | P01 (rinviata) |
+| F1-40 | Effetti lungo una riga o colonna davanti all’unità. | L |  | nessuna rilevata | nessuna rilevata | implementato per Merkham: riga in una delle 4 direzioni ortogonali dall'unità, fino al primo muro (non c'è un «davanti») |  (rinviata) |
 | F1-41 | Risorse automatiche a inizio turno: si sommano i simboli delle carte in gioco. | T | **Interpretazione:** Non attivabile com'è: il meccanismo dei simboli che producono è F1-42, esclusa. | F1-42 (X) | F2-09, F2-10, F4A-08, BL-20 | non implementato | — |
 | F1-42 | Il valore della carta determina sia il costo sia la produzione di risorse. | X |  | nessuna rilevata | nessuna rilevata | non implementato | — |
 | F1-43 | Risorse colorate: i costi richiedono le gilde corrispondenti. | L |  | modello di produzione (C9) | nessuna rilevata | implementato | P01 |
@@ -99,14 +99,14 @@ Stato di implementazione: da `data/features/impl_status.json` (aggiornato a M4, 
 | F1-56 | Abilità statiche, attivate e innescate, con eventi come ingresso, movimento e attacco. | L |  | nessuna rilevata | nessuna rilevata | parziale: modificatori statici degli oggetti e abilità attivate dei Guildmaster; nessuna abilità innescata | P01 (parziale: solo i tipi usati dalle carte di P01) |
 | F1-57 | Bersagli multipli: un effetto si applica ai bersagli ancora validi. | L |  | nessuna rilevata | nessuna rilevata | parziale: un solo bersaglio per carta, ricontrollato alla risoluzione | P01 |
 | F1-58 | Possibilità di bersagliare sé stessi, salvo restrizioni della carta. | L |  | nessuna rilevata | nessuna rilevata | implementato | P01 |
-| F1-59 | Armor X: riduce di X il danno subito. | T |  | non analizzato | non analizzato | non implementato | — |
-| F1-60 | Flying: permette di muovere di qualsiasi numero di caselle. | T |  | non analizzato | non analizzato | non implementato | — |
-| F1-61 | Reposition: mettere un segnalino attacco sull’unità la stappa. | X |  | non analizzato | non analizzato | non implementato | — |
+| F1-59 | Armor X: riduce di X il danno subito. | T |  | non analizzato | non analizzato | implementato come valore delle carte (Armor X) e come effetto temporaneo, v0.15.0 | — |
+| F1-60 | Flying: permette di muovere di qualsiasi numero di caselle. | T |  | non analizzato | non analizzato | implementato con la definizione del 28 nov 2026: sorvola muri, alture e unità, può fermarsi sui muri, la possono attaccare solo unità che volano o a distanza (non «qualsiasi numero di caselle») | — |
+| F1-61 | Reposition: mettere un segnalino attacco sull’unità la stappa. | X |  | non analizzato | non analizzato | implementato col testo del foglio nuovo: la prima volta che infligge danni in un turno l'unità si stappa | — |
 | F1-62 | Swift: l’unità può agire nel turno d’ingresso. | L | **Interpretazione:** Attiva solo nei preset con F1-30 (C10). | F1-30 (T), alleati sulla board | nessuna rilevata | implementato come variante: Swift fa entrare l'alleato pronto | — |
-| F1-63 | Taunt: protegge dagli attacchi le unità senza Taunt adiacenti. | L | **Interpretazione:** Da riformulare con F2-03: 'attacco' non è più un'azione dichiarata. Non analizzato oltre. | alleati sulla board | nessuna rilevata | non implementato | — |
-| F1-64 | Unique: limita la presenza contemporanea degli alleati o oggetti con questo sottotipo, secondo la formulazione originale. | L |  | non analizzato | non analizzato | non implementato | — |
+| F1-63 | Taunt: protegge dagli attacchi le unità senza Taunt adiacenti. | L | **Interpretazione:** Da riformulare con F2-03: 'attacco' non è più un'azione dichiarata. Non analizzato oltre. | alleati sulla board | nessuna rilevata | implementato per il combattimento automatico e l'Assalto (non per carte e abilità) | — |
+| F1-64 | Unique: limita la presenza contemporanea degli alleati o oggetti con questo sottotipo, secondo la formulazione originale. | L |  | non analizzato | non analizzato | implementato: una sola copia in campo per giocatore, con la variante «stesso nome = nuova pedina» | — |
 | F1-65 | Venomous: applica veleno; un’unità avvelenata subisce 1 danno all’inizio del proprio turno, indipendentemente dal numero di segnalini. | L |  | nessuna rilevata | nessuna rilevata | implementato (Dalia); non definito come si toglie il veleno (D31) | P01 |
-| F1-66 | Alleati token: unità create dagli effetti, che cessano di esistere quando lasciano la zona di gioco. | L |  | non analizzato | non analizzato | non implementato | — |
+| F1-66 | Alleati token: unità create dagli effetti, che cessano di esistere quando lasciano la zona di gioco. | L |  | non analizzato | non analizzato | implementato per il token di Zavi-Kher: non conta per il limite di miniature, sparisce a fine turno e non va negli scarti | — |
 | F1-67 | Cure senza superare la salute massima. | L |  | F1-34 | nessuna rilevata | implementato | P01 |
 | F1-68 | Modificatori di attacco, salute e movimento sulle unità. | L |  | nessuna rilevata | nessuna rilevata | implementato | P01 |
 ## Fase 2 - Riduzione segnalini e interazione

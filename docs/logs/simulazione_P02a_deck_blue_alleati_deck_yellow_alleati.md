@@ -1,6 +1,6 @@
 # Resoconto partita — Guilds prototipo
 
-- Versione prototipo: 0.13.0 (M4+)
+- Versione prototipo: 0.15.0 (M5)
 - Preset: P02a — Alleati — vita ripristinata e Assalto (clone di P02) — TEST PARZIALE
 - Mappa: mappa_8x8 (originale)
 - Simbolo gilda gialla: stivale
@@ -55,7 +55,7 @@
 - Vittoria distruggendo la Torre: no
 - Mostri (caselle M): inerti
 - Vita dei mostri: persistente
-- Quando un mostro è sconfitto: resta
+- Quando un mostro è sconfitto: nuovo
 - Mostro della cura (sconfitto: il Guildmaster di chi lo sconfigge si cura) — carte nel mazzo dei mostri: 4
 - Mostro «cura»: punti vita: 4
 - Mostro «cura»: danno restituito a chi è a contatto: 1
@@ -203,8 +203,8 @@ nota di prova
 - T5 G2 passa.
 - T5 Fiamma di Nebros: Dalia Shadowstep è spostato da B4 a A3.
 - T5 G1 passa.
-- T5 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 12/20).
 - T5 [auto] Nebros Clearmind riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T5 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 12/20).
 - T5 G2 gioca Polvere accecante (test) su Nebros Clearmind (costo [Stivale]).
 - T5 G1 passa.
 - T5 Polvere accecante (test): Nebros Clearmind -2 attack fino alla fine del turno 5.
@@ -227,8 +227,8 @@ nota di prova
 - T6 Nebros Clearmind usa la sua abilità su Dalia Shadowstep verso A2 (costo [Fiamma]).
 - T6 Dalia Shadowstep usa la sua abilità su Nebros Clearmind (costo [Stivale]).
 - T6 G1 passa.
-- T6 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 7/20).
 - T6 [auto] Nebros Clearmind riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T6 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 7/20).
 - T6 G2 passa.
 - T6 Fiamma di Nebros: Dalia Shadowstep è spostato da A4 a A2.
 - T6 G1 gioca Essenza blu (entra pronta).

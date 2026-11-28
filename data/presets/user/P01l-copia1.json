@@ -5,7 +5,7 @@
   "description": "Come P01, ma i segnalini veleno calano di uno ogni volta che fanno danno, cioè all'inizio del turno dell'unità avvelenata.",
   "featureSet": "P01",
   "map": "mappa_8x8",
-  "theme": "semplice",
+  "theme": "fantasy",
   "partial": true,
   "builtIn": false,
   "choices": {
@@ -13,7 +13,7 @@
     "mandatoryMove": "no",
     "attackNoMove": "si",
     "gmAbilities": "turno",
-    "dodgeOnlyVsAttack": "no",
+    "dodgeOnlyVsAttack": "si",
     "losLine": "angoli-netta",
     "towerHp": "si",
     "towerDmgStart": "si",
@@ -31,7 +31,7 @@
     "units": "alleati",
     "gmRole": "steps",
     "monsterNext": "nuovo",
-    "moveStyle": "scelta"
+    "moveStyle": "passi"
   },
   "numbers": {
     "resourcesPerTurn": 1,

@@ -27,7 +27,7 @@
  "F4b-19": "implementato: Salute sulla carta di ogni Guildmaster",
  "F1-55": "implementato come variante (deckOut = salta)",
  "F1-65": "implementato (Dalia); non definito come si toglie il veleno (D31)",
- "F1-39": "parziale: solo la Croce dell'abilità di Fiaran, forma ipotizzata (H21)",
+ "F1-39": "parziale: Croce (H21), quadrato 3×3 («Small Square», deciso il 28 nov 2026) e riga in una direzione, sulle carte che li usano",
  "F1-45": "implementato per le risorse sciolte; le carte risorsa non usate restano pronte fino al proprio turno successivo (H1)",
  "F1-10": "implementato come variante («Unità sulla board» = alleati): ogni alleato ha una pedina",
  "F1-17": "implementato come variante: zona di evocazione = territorio del giocatore (ipotesi H27, i territori non sono definiti nella mappa)",
@@ -58,5 +58,12 @@
  "N-02": "implementato come variante (dentro l'Assalto; fuori coincide col combattimento automatico)",
  "N-03": "implementato come variante («Assalto»); casi limite risolti per ipotesi (H28)",
  "N-04": "implementato come variante: nell'Assalto il difensore a distanza infligge 1 a scambio",
- "N-05": "implementato come variante («Profilo d'attacco» = doppio)"
+ "N-05": "implementato come variante («Profilo d'attacco» = doppio)",
+ "F1-40": "implementato per Merkham: riga in una delle 4 direzioni ortogonali dall'unità, fino al primo muro (non c'è un «davanti»)",
+ "F1-59": "implementato come valore delle carte (Armor X) e come effetto temporaneo, v0.15.0",
+ "F1-60": "implementato con la definizione del 28 nov 2026: sorvola muri, alture e unità, può fermarsi sui muri, la possono attaccare solo unità che volano o a distanza (non «qualsiasi numero di caselle»)",
+ "F1-61": "implementato col testo del foglio nuovo: la prima volta che infligge danni in un turno l'unità si stappa",
+ "F1-63": "implementato per il combattimento automatico e l'Assalto (non per carte e abilità)",
+ "F1-64": "implementato: una sola copia in campo per giocatore, con la variante «stesso nome = nuova pedina»",
+ "F1-66": "implementato per il token di Zavi-Kher: non conta per il limite di miniature, sparisce a fine turno e non va negli scarti"
 }

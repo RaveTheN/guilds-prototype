@@ -92,8 +92,144 @@ names = {"Red": ("rosso", "Artificers"), "Blue": ("blu", "Wizards"), "Green": ("
 def dump(path, obj): path.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+# ---------- carte del foglio «Cards - new version.xlsx» (28 nov 2026): 8 unità + 8 azioni per gilda ----------
+# Costo N del foglio = 1 risorsa della gilda + N-1 generiche. Le abilità seguono la notazione del foglio: numero = generiche, lettere = della gilda.
+PROP = ("nuova proposta", "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe")
+D28 = "Decisione di Peppe del 28 nov 2026: "
+
+
+def sheet(guild, kind="fonte esistente"): return (kind, "Cards - new version.xlsx, foglio " + names[guild][1])
+def fx(*es): return [dict(zip(("kind", "amount", "stat", "duration"), e)) for e in es]
+def ab(cc, cg, target, effects, tap=False): return dict(costColored=cc, costGeneric=cg, target=target, effects=fx(*effects), tap=tap)
+
+
+def unit(id, name, guild, cost, attack, health, rng, role, tests, why="Valori del foglio.", origin=None, **kw):
+    return card(id, name, guild, "Ally", min(cost, 1), max(cost - 1, 0), origin=origin or sheet(guild), tests=tests, why=why, attack=attack, health=health, range=rng, role=role, **kw)
+
+
+def act(id, name, guild, type, cost, target, effects, tests, why="Costo ed effetto del foglio.", origin=None, **kw):
+    return card(id, name, guild, type, 1, cost - 1, target, effects, origin or sheet(guild), tests, why, **kw)
+
+
+ADAPT28 = "adattamento"
+NEW28 = {
+    "Red": [
+        unit("r_excitable_quickstepper", "Excitable Quick-Stepper", "Red", 1, 3, 2, "melee", "knight", "Swift e innesco DESTROYED: 2 danni a tutte le unità adiacenti, anche amiche",
+             keywords=["swift"], destroyed=fx(("damageAdjacent", 2))),
+        unit("r_foundry_quickstepper", "Quick-Stepper of the Foundry", "Red", 1, 2, 4, "melee", "rook", "Swift con movimento 5",
+             "Valori del foglio. Movimento 5 = +2 sul movimento base 3.", keywords=["swift"], move=2),
+        unit("r_merkham", "Merkham, Dragon Keeper of the Foundry", "Red", 4, 3, 5, "melee", "queen", "Unique, Flying e abilità attivata su una riga",
+             "Valori del foglio. Riga (scelta approvata il 28 nov): una delle 4 direzioni ortogonali da Merkham, fino al primo muro, colpisce anche le unità amiche.",
+             sheet("Red", ADAPT28), keywords=["unique", "flying"], abilities=[ab(0, 3, "none", [("damageLine", 1)])]),
+        unit("r_zavi_kher", "Zavi-Kher, Fiery Elementalist", "Red", 2, 1, 4, "melee", "bishop", "Unique e innesco ATTACKS che crea un token",
+             "Valori del foglio. La casella del token la sceglie il giocatore fra quelle libere adiacenti.", sheet("Red", ADAPT28),
+             keywords=["unique"], attacks=fx(("token", 0, "r_fire_elemental"))),
+        unit("r_jittery_coppersmith", "Jittery Coppersmith", "Red", 1, 3, 2, "melee", "pawn", "Perilous 2: danni prima dello scambio", perilous=2),
+        unit("r_foundry_grenadier", "Foundry Grenadier", "Red", 2, 2, 3, "ranged", "bishop", "Prima unità rossa a distanza; Reposition", "2/3 per 2 risorse.", PROP, keywords=["reposition"]),
+        unit("r_slagplate_brute", "Slagplate Brute", "Red", 3, 3, 5, "melee", "pawn", "Armor 1 (la colonna Armor del foglio è vuota) e movimento ridotto", "3/5 per 3 risorse, movimento 2.", PROP, armor=1, move=-1),
+        unit("r_scrap_scavenger", "Scrap Scavenger", "Red", 1, 1, 2, "melee", "pawn", "Innesco DESTROYED che dà una risorsa al turno successivo", "1/2 per 1 risorsa.", PROP, destroyed=fx(("resourceNext", 1))),
+        unit("r_fire_elemental", "Fire Elemental", "Red", 0, 2, 1, "melee", "pawn", "Token creato da Zavi-Kher: non sta nei mazzi", "2/1 con Swift e movimento 2, dal testo di Zavi-Kher. Il nome è una proposta.",
+             sheet("Red", ADAPT28), keywords=["token", "swift"], move=-1),
+        act("r_pocket_bomb", "Pocket Bomb", "Red", "Instant", 1, "enemy", [("damage", 2)], "Fast Action - Champion: il danno viene dal Guildmaster", keywords=["champion"]),
+        act("r_determined_charge", "Determined Charge", "Red", "Instant", 1, "own", [("mod", 2, "attack", "turn"), ("mod", 1, "swift", "turn")], "Swift dato a un'unità già in campo",
+            "Costo ed effetto del foglio. Bersaglio: una tua unità (il foglio non lo dice)."),
+        act("r_wounding_explosion", "Wounding Explosion", "Red", "Action", 3, "none", [("damageSquare", 3, "stun")], "Area Small Square (3×3) e unità che non si stappano",
+            "Costo ed effetto del foglio. " + D28 + "Small Square = 3×3.", keywords=["champion"]),
+        act("r_rage", "Rage", "Red", "Instant", 1, "any", [("double", 0)], "Raddoppio dell'Attacco"),
+        act("r_motivational_effort", "Motivational Effort", "Red", "Action", 3, "none", [("draw", 3), ("discard", 2), ("resourceNext", 2)], "Pesca, scarto a scelta e risorse al turno successivo"),
+        act("r_scraps_trickfire", "Scraps Trickfire", "Red", "Action", 1, "enemy", [("damage", 2)], "Flashback: rigiocata dagli scarti e poi rimossa dal gioco", keywords=["champion"], flashback=2),
+        act("r_emergency_plating", "Emergency Plating", "Red", "Instant", 1, "own", [("mod", 2, "armor", "turn")], "Armor temporaneo", "Armor 2 per un turno a 1 risorsa.", PROP),
+        act("r_overdrive", "Overdrive", "Red", "Instant", 2, "own", [("unexhaust", 0)], "Unexhaust: l'unità stappata può muovere e attaccare di nuovo",
+            D28 + "un'unità stappata può attaccare di nuovo.", PROP),
+    ],
+    "Yellow": [
+        unit("y_fogswamps_runner", "Fogswamps Runner", "Yellow", 1, 2, 4, "melee", "knight", "Stealth e Venomous", keywords=["stealth", "venomous"]),
+        unit("y_deadly_roofdroppers", "Deadly Roofdroppers", "Yellow", 3, 3, 3, "melee", "rook", "Evocazione accanto a un nemico, che viene distrutto",
+             "Valori del foglio. Se entra accanto a più nemici validi, il giocatore sceglie quale distruggere.", sheet("Yellow", ADAPT28), keywords=["ambush"]),
+        unit("y_rhaltar", "Rhaltar, the Untamed One", "Yellow", 4, 2, 6, "melee", "queen", "Unique, Stealth, Flying, innesco ENTERS e scarto a caso",
+             keywords=["unique", "stealth", "flying", "mugger"], enters=fx(("damageOwnGm", 4))),
+        unit("y_fogswamps_stalker", "Fogswamps Stalker", "Yellow", 1, 1, 2, "ranged", "bishop", "Stealth, Swift e Venomous a distanza", keywords=["stealth", "swift", "venomous"]),
+        unit("y_masked_abomination", "Masked Abomination", "Yellow", 1, 1, 8, "melee", "pawn", "Taunt e Venomous con movimento ridotto", keywords=["venomous", "taunt"], move=-1),
+        unit("y_thieflings_lead", "Thieflings Lead", "Yellow", 2, 1, 3, "ranged", "knight", "Risorsa del colore avversario rinunciando all'attacco",
+             D28 + "al posto di «exhaust», puoi scegliere di non attaccare; se lo fai, aggiungi 1 risorsa del tipo dell'avversario.", sheet("Yellow", ADAPT28), keywords=["swift", "thief"], move=2),
+        unit("y_gutter_informant", "Gutter Informant", "Yellow", 1, 1, 2, "ranged", "bishop", "Innesco ENTERS: scarto a caso dell'avversario", "1/2 per 1 risorsa.", PROP, enters=fx(("discardRandom", 1))),
+        unit("y_crippling_lurker", "Crippling Lurker", "Yellow", 2, 2, 3, "melee", "pawn", "Stealth e rallentamento di chi viene danneggiato",
+             "2/3 per 2 risorse; Movimento -2 fino alla fine del prossimo turno del proprietario.", PROP, keywords=["stealth", "crippler"]),
+        act("y_pickpocketing", "Pickpocketing", "Yellow", "Action", 1, "none", [("pickDiscard", 1)], "Guardare la mano avversaria e scegliere la carta da far scartare"),
+        act("y_invipoison", "Invipoison", "Yellow", "Action", 1, "any", [("damage", 1), ("mod", 1, "swift", "turn"), ("mod", 4, "move", "turn"), ("mod", 2, "attack", "turn")],
+            "Danno e potenziamenti sulla stessa unità", "Costo ed effetto del foglio. I bonus durano fino a fine turno (il foglio non lo dice)."),
+        act("y_unexpected_comeback", "Unexpected Comeback", "Yellow", "Action", 1, "none", [("reanimate", 1)], "Ritorno in campo di un'unità dagli scarti",
+            D28 + "rientra con 1 danno permanente (un segnalino). Segue le regole normali di evocazione."),
+        act("y_steely_knife_backstab", "Steely Knife Backstab", "Yellow", "Action", 2, "any", [("destroy", 0), ("unexhaust", 0, "gm")], "Distruzione senza danni e Unexhaust del Guildmaster",
+            keywords=["nonGm", "nearGm"]),
+        act("y_consuming_visions", "Consuming Visions", "Yellow", "Action", 3, "none", [("drawX", 1)], "Costo aggiuntivo in Salute del Guildmaster"),
+        act("y_obnoxious_volley", "Obnoxious Volley", "Yellow", "Action", 3, "any", [("volley", 2)], "Fino a 3 bersagli e segnalini veleno", moreMax=2, moreKind="any"),
+        act("y_taint", "Taint", "Yellow", "Action", 1, "any", [("damage", 1), ("modMore", 1, "venomous", "nextTurn")], "Linea di vista da un'altra tua unità, che ottiene Venomous",
+            "Costo ed effetto del foglio. Scegli tu quale tua unità, fra quelle che vedono il bersaglio, ottiene Venomous.", keywords=["seenByAlly"], moreMax=1, moreKind="seer"),
+        act("y_blinding_powder", "Blinding Powder", "Yellow", "Instant", 1, "enemy", [("mod", -2, "attack", "turn")], "Unica istantanea gialla del set: riduce un attacco in risposta", "-2 Attacco per un turno a 1 risorsa.", PROP),
+    ],
+    "Green": [
+        unit("g_anointers_apprentice", "Anointer's Apprentice", "Green", 1, 1, 6, "melee", "pawn", "Evocazione accanto a una tua unità, cura all'ingresso, due abilità attivate",
+             D28 + "le due abilità costano Tap e G. Con più unità amiche ferite adiacenti, il giocatore sceglie quale curare all'ingresso.", sheet("Green", ADAPT28), keywords=["nearFriend"],
+             enters=fx(("healAdjacent", 2)), abilities=[ab(0, 0, "any", [("heal", 1)], True), ab(1, 0, "any", [("heal", 1)])]),
+        unit("g_borders_explorer", "Borders Explorer", "Green", 1, 1, 4, "ranged", "bishop", "Reposition e abilità che tappa l'unità",
+             keywords=["reposition"], abilities=[ab(0, 0, "any", [("damage", 1)], True)]),
+        unit("g_uspral", "Uspral, Dragon Keeper of the Hamlet", "Green", 4, 4, 4, "melee", "queen", "Unique, Flying e Perilous 3", keywords=["unique", "flying"], perilous=3),
+        unit("g_nagan", "Nagan, Noxious Dagger", "Green", 2, 2, 5, "melee", "rook", "Attacco in mischia e a distanza; Venomous temporaneo",
+             "Valori del foglio. Melee/Ranged: attacca a distanza e restituisce in mischia, Attacco 2 in entrambi i casi (approvato il 28 nov).", sheet("Green", ADAPT28),
+             keywords=["unique", "dual"], altAttack=2, abilities=[ab(2, 0, "self", [("mod", 1, "venomous", "nextTurn")])]),
+        unit("g_outpost_guard", "Outpost Guard", "Green", 1, 2, 6, "ranged", "pawn", "Taunt a distanza con movimento +2", keywords=["taunt"], move=2),
+        unit("g_hamlets_harvester", "Hamlet's Harvester", "Green", 1, 1, 2, "melee", "pawn", "Abilità che produce una risorsa", abilities=[ab(0, 0, "none", [("addResource", 1)], True)]),
+        unit("g_hamlets_trailhound", "Hamlet's Trailhound", "Green", 1, 2, 2, "melee", "knight", "Unità verde veloce in mischia", "2/2 per 1 risorsa, movimento 4.", PROP, keywords=["swift"], move=1),
+        unit("g_wildwind_falconer", "Wildwind Falconer", "Green", 2, 1, 3, "ranged", "bishop", "Innesco ENTERS: pesca una carta", "1/3 per 2 risorse.", PROP, enters=fx(("draw", 1))),
+        act("g_arrest_the_advance", "Arrest the Advance", "Green", "Action", 1, "none", [("push", 4)], "Spinta di tutte le unità nemiche in una direzione",
+            "Costo del foglio. Lettura approvata il 28 nov: una delle 8 direzioni; ogni unità nemica, Guildmaster compreso, è spinta finché può, al massimo 4 caselle.", sheet("Green", ADAPT28)),
+        act("g_inspiring_faith", "Inspiring Faith", "Green", "Action", 1, "own", [("mod", 2, "attack", "turn"), ("modMore", 2, "attack", "turn")], "Due bersagli amici", moreMax=1, moreKind="own"),
+        act("g_call_the_wildwind", "Call the Wildwind", "Green", "Action", 3, "none", [("healSquare", 3)], "Cura ad area 3×3 e Unexhaust"),
+        act("g_reinforcement_scales", "Reinforcement Scales", "Green", "Item", 1, "own", [("mod", 3, "health", "permanent")], "Oggetto assegnato a un'unità qualsiasi, non solo al Guildmaster"),
+        act("g_enlarge", "Enlarge", "Green", "Instant", 2, "own", [("mod", 3, "attack", "turn"), ("mod", 3, "health", "turn")], "+3/+3 a velocità istantanea"),
+        act("g_chromatic_doubling", "Chromatic Doubling", "Green", "Action", 2, "none", [("doublePool", 0)], "Carte risorsa tappate a mano e pool delle risorse",
+            D28 + "raddoppia le risorse non spese già prodotte, colore per colore.", sheet("Green", ADAPT28)),
+        act("g_hunters_net2", "Hunter's Net", "Green", "Action", 2, "enemy", [("root", 0)], "Root, già nel motore", "Come la carta di prova con lo stesso nome.", PROP),
+        act("g_regrowth2", "Regrowth", "Green", "Instant", 1, "own", [("heal", 3)], "Cura istantanea su un bersaglio", "3 punti per 1 risorsa.", PROP),
+    ],
+    "Blue": [
+        unit("b_towers_watch", "Tower's Watch", "Blue", 1, 2, 6, "ranged", "bishop", "Taunt e Flying", keywords=["taunt", "flying"]),
+        unit("b_senet", "Senet, Hand of the Dean", "Blue", 2, 1, 5, "melee", "rook", "Rimozione dal gioco con i danni in mischia", keywords=["unique", "exiler"]),
+        unit("b_acyrem", "Acyrem, Dragon Keeper of the Tower", "Blue", 4, 2, 6, "melee", "queen", "Unique, Flying e carica in linea retta",
+             "Valori del foglio. " + D28 + "il costo «AC, EC» è Tap + UU; se è bloccato da Root o Frost non si sposta ma fa i danni lo stesso.", sheet("Blue", ADAPT28), keywords=["unique", "flying"], abilities=[ab(2, 0, "none", [("dash", 2)], True)]),
+        unit("b_ordan", "Ordan, Shield of the Dean", "Blue", 2, 1, 4, "melee", "pawn", "Taunt, Stealth e danni deviati su di sé",
+             D28 + "1/4 invece di 1/8; prende sempre i danni delle unità amiche adiacenti, senza chiedere. Il nome è una proposta.", sheet("Blue", ADAPT28),
+             keywords=["unique", "taunt", "stealth", "guardian"]),
+        unit("b_arknums_librarian", "Arknum's Librarian", "Blue", 1, 1, 6, "melee", "pawn", "Guardare le prime carte del mazzo e sceglierne una",
+             "Valori del foglio. Le due carte non scelte vanno in fondo al mazzo.", sheet("Blue", ADAPT28), abilities=[ab(0, 3, "none", [("peek", 3)])]),
+        unit("b_vortex_adept", "Vortex Adept", "Blue", 2, 2, 4, "ranged", "bishop", "Ritorno in mano di più unità", "Valori del foglio. Il nome è una proposta.", sheet("Blue", ADAPT28),
+             abilities=[ab(0, 3, "none", [("bounceAround", 0)])]),
+        unit("b_towers_mender", "Tower's Mender", "Blue", 1, 1, 4, "melee", "knight", "Innesco ENTERS: cura a tutte le unità amiche in linea di vista", "Valori del foglio. Il nome è una proposta.",
+             sheet("Blue", ADAPT28), enters=fx(("healLos", 2))),
+        unit("b_stormcaller_novice", "Stormcaller Novice", "Blue", 3, 2, 3, "ranged", "rook", "Innesco ENTERS: danni a tutte le unità nemiche in vista",
+             "2/3 per 3 risorse; speculare a Tower's Mender.", PROP, enters=fx(("damageLos", 1))),
+        act("b_digging_in_the_tome", "Digging in the Tome", "Blue", "Action", 1, "none", [("draw", 2), ("tuck", 1)], "Pesca e carta rimessa in cima o in fondo al mazzo"),
+        act("b_imponent_recall", "Imponent Recall", "Blue", "Action", 1, "none", [("bounceCells", 0)], "Ritorno in mano da due caselle adiacenti",
+            "Costo ed effetto del foglio. La prima casella deve contenere un'unità nemica non Guildmaster in linea di vista."),
+        act("b_unexpected_reverse", "Unexpected Reverse", "Blue", "Action", 1, "none", [("swap", 5)], "Scambio di posto fra due caselle"),
+        act("b_frost2", "Frost", "Blue", "Action", 1, "any", [("mod", 1, "frozen", "permanent")], "Blocco permanente di movimento e attacco",
+            D28 + "dura finché non viene rimossa; non si può assegnare al Guildmaster avversario.", keywords=["notEnemyGm"]),
+        act("b_time_conundrum", "Time Conundrum", "Blue", "Action", 2, "none", [("extraTurn", 2)], "Turno extra",
+            "Vale il testo più a destra del foglio. " + D28 + "deve essere la prima azione giocata nel turno; prima si può fare altro.", keywords=["first"]),
+        act("b_countermove", "Countermove", "Blue", "Instant", 2, "none", [("counter", 0)], "Neutralizzare una carta in pila", "Costo ed effetto del foglio. È un'istantanea: deve poter rispondere."),
+        act("b_fireball", "Fireball", "Blue", "Action", 10, "any", [("damage", 20)], "Costo fuori scala", "Costo ed effetto del foglio. Con 10 carte risorsa nel mazzo serve averle tutte in gioco.", keywords=["champion"]),
+        act("b_dismissal", "Dismissal", "Blue", "Action", 2, "any", [("bounce", 0)], "Ritorno in mano di un'unità", "Costo ed effetto del foglio. Il nome è una proposta.", keywords=["nonGm"]),
+    ],
+}
+
 for g, cards in G.items():
-    dump(root / "cards" / f"{g.lower()}.json", cards)
+    new = NEW28[g]
+    dump(root / "cards" / f"{g.lower()}.json", cards + new)
+    # una copia di ogni carta nuova (i token non stanno nei mazzi) e 10 risorse: 26 carte, così in una partita si vedono quasi tutte
+    dump(root / "decks" / f"deck_{g.lower()}_nuove_alleati.json", dict(
+        id=f"deck_{g.lower()}_nuove_alleati", name=f"Mazzo {names[g][0]} carte nuove ({names[g][1]})", version=1, guildmaster=cards[0]["id"],
+        cards=[dict(card=cards[1]["id"], count=10)] + [dict(card=c["id"], count=1) for c in new if "token" not in c.get("keywords", [])]))
     dump(root / "decks" / f"deck_{g.lower()}.json", dict(
         id=f"deck_{g.lower()}", name=f"Mazzo {names[g][0]} di prova ({names[g][1]})", version=1, guildmaster=cards[0]["id"],
         cards=[dict(card=cards[1]["id"], count=9)] + [dict(card=c["id"], count=4) for c in cards[2:6]]))

@@ -20,16 +20,33 @@ namespace Guilds.Unity
         string selRole; readonly HashSet<int> selDrop = new HashSet<int>(); // alleato da giocare: pezzo scelto, effetti da togliere dalla pedina sostituita
         int prefer = -1; // bersaglio scelto per il combattimento automatico quando più nemici sono a portata (-1 = automatico)
         int dodgeUnit = -1; Cell dodgeDest; // spostamento in risposta in attesa della carta da scartare
+        int selAbUnit = -1, selAbIdx, selFlash = -1, selX; // abilità di un alleato (unità e numero), carta degli scarti col Flashback, direzione o valore X
+        readonly List<int> selMore = new List<int>(); Cell? selDest; // bersagli oltre il primo; prima casella delle carte che ne chiedono due
 
         const float LeftW = 400, RightW = 380, TopH = 56, HandH = 310, TableW = 200;
         Rect BoardRect => new Rect(LeftW + TableW, TopH, W - LeftW - RightW - 2 * TableW, H - TopH - HandH);
 
-        // Ciò che è selezionato per essere giocato: una carta della mano oppure l'abilità del proprio Guildmaster.
-        CardDef SelDef(int me) => me < 0 ? null : selAbility ? game.AbilityOf(me) : selCard >= 0 && selCard < game.Players[me].Hand.Count ? game.Def(game.Players[me].Hand[selCard]) : null;
-        string SelWhy(int me) => selAbility ? game.WhyNotAbility(me) : game.WhyNotPlay(me, selCard);
-        string SelPlay(int me, int target, Cell? dest) => selAbility ? game.UseAbility(me, target, dest) : game.Play(me, selCard, target, dest, selRole, selDrop.ToList());
+        // Ciò che è selezionato per essere giocato: una carta della mano, una carta degli scarti col Flashback, l'abilità del Guildmaster o di un alleato.
+        Unit SelSrc(int me) => selAbility && selAbUnit >= 2 && selAbUnit < game.Units.Count ? game.Units[selAbUnit] : null; // null = il Guildmaster
+        CardDef SelDef(int me)
+        {
+            if (me < 0) return null;
+            var p = game.Players[me];
+            if (selAbility) { var u = SelSrc(me); return u == null ? game.AbilityOf(me) : u.Placed && selAbIdx < game.Def(u).Abilities.Count ? game.Def(u).Abilities[selAbIdx] : null; }
+            if (selFlash >= 0) return selFlash < p.Discard.Count ? game.Def(p.Discard[selFlash]) : null;
+            return selCard >= 0 && selCard < p.Hand.Count ? game.Def(p.Hand[selCard]) : null;
+        }
+        string SelWhy(int me) => selAbility ? game.WhyNotAbility(me, selAbUnit, selAbIdx) : selFlash >= 0 ? game.WhyNotFlashback(me, selFlash) : game.WhyNotPlay(me, selCard);
+        string SelPlay(int me, int target, Cell? dest, Cell? dest2 = null) => selAbility ? game.UseAbility(me, target, dest, selAbUnit, selAbIdx, selX)
+            : game.Play(me, selFlash >= 0 ? selFlash : selCard, target, dest, selRole, selDrop.ToList(), selMore.ToList(), dest2, selX, selFlash >= 0);
+        /// <summary>Cambia ciò che è selezionato per essere giocato e azzera le scelte fatte fin lì.</summary>
+        void Pick(int card, int flash = -1, int abUnit = -1, int abIdx = 0, bool ability = false)
+        {
+            selCard = card; selFlash = flash; selAbility = ability; selAbUnit = abUnit; selAbIdx = abIdx;
+            selTarget = -1; selMore.Clear(); selDest = null; selX = 0; selDrop.Clear(); dirty = true;
+        }
         bool HandVisible(int player) => showBoth || shownTo == player;
-        static readonly string[] PhaseNames = { "Scelta della partenza", "Fase principale", "Finestra di risposta", "Scarto a fine turno", "Partita finita", "Mulligan iniziale" };
+        static readonly string[] PhaseNames = { "Scelta della partenza", "Fase principale", "Finestra di risposta", "Scarto a fine turno", "Partita finita", "Mulligan iniziale", "Scelta di carte" };
 
         void Update()
         {
@@ -50,8 +67,8 @@ namespace Guilds.Unity
             if (dirty) { dirty = false; view.Sync(game); view.SyncTable(game); RefreshMarks(); }
         }
 
-        void Act(string why) { if (Say(why)) { selCard = selTarget = selUnit = -1; selAbility = false; selDrop.Clear(); } dodgeUnit = -1; dirty = true; }
-        void Deselect() { selCard = selTarget = selUnit = dodgeUnit = -1; selAbility = false; selDrop.Clear(); dirty = true; }
+        void Act(string why) { if (Say(why)) { selUnit = -1; Pick(-1); } dodgeUnit = -1; dirty = true; }
+        void Deselect() { selUnit = dodgeUnit = -1; Pick(-1); }
 
         /// <summary>Caselle accanto alle Torri attive: verde tenue = cura, rosso tenue = danno; colore intenso se l'unità che c'è sopra subisce quell'effetto.</summary>
         void TowerMarks()
@@ -83,22 +100,32 @@ namespace Guilds.Unity
             int me = game.Actor;
             if (game.Phase == Phase.Setup) { view.Mark(game.StartOptions(me), new Color(1, 0.85f, 0.1f, 0.8f)); return; }
             if (!HandVisible(me)) return;
+            if (game.Phase == Phase.Choice) { view.Mark(game.Pending.Cells, new Color(0.2f, 0.5f, 1, 0.9f), true); return; } // caselle fra cui scegliere (preda, cura, token)
             var sel = SelDef(me);
             if (sel != null)
             {
-                var c = sel;
+                var c = sel; var src = SelSrc(me); var from = (src ?? game.Gm(me)).Pos; // le carte «vedono» dal Guildmaster, le abilità dall'unità che le usa
                 if (SelWhy(me) != null) return;
-                if (selTarget < 0 && game.NeedsTarget(c))
+                if (selTarget < 0 && game.NeedsTarget(c)) markedTargets = game.TargetsFor(me, c, src);
+                else if (selTarget >= 0 && !game.NeedsDest(c)) markedTargets = game.MoreFor(me, c, selTarget, selMore); // bersagli oltre il primo
+                if (markedTargets.Count > 0)
                 {
-                    markedTargets = game.TargetsFor(me, c);
                     view.Mark(markedTargets.Select(t => game.Units[t].Pos), new Color(1, 0.1f, 0.1f, 0.9f), true);
-                    foreach (var t in markedTargets) if (t != me) { var l = game.Board.LosLine(game.Gm(me).Pos, game.Units[t].Pos, x => false, game.Preset.C("losLine")); if (l != null) view.Line(l.Value, Color.red); }
+                    if (selTarget < 0) foreach (var t in markedTargets) if (t != me) { var l = game.Board.LosLine(from, game.Units[t].Pos, x => false, game.Preset.C("losLine")); if (l != null) view.Line(l.Value, Color.red); }
                 }
-                else view.Mark(game.DestsFor(c, selTarget, me), new Color(0.2f, 0.5f, 1, 0.8f));
+                else if (selTarget < 0 || game.NeedsDest(c)) view.Mark(selDest != null ? game.Dests2For(c, me, selDest.Value) : game.DestsFor(c, selTarget, me, src), new Color(0.2f, 0.5f, 1, 0.8f));
+                // già scelti: bersagli e prima casella
+                view.Mark(selMore.Concat(selTarget >= 0 ? new[] { selTarget } : new int[0]).Select(t => game.Units[t].Pos).Concat(selDest != null ? new[] { selDest.Value } : new Cell[0]), new Color(1, 0.9f, 0.2f, 0.9f), true);
+                if (game.Dirs(c) == 4)
+                {   // anteprima della riga colpita, nella direzione scelta
+                    var d = game.Dir(c, selX); var line = new List<Cell>();
+                    for (var k = new Cell(from.X + d.X, from.Y + d.Y); game.Board.InMap(k) && !game.Board.Opaque(k); k = new Cell(k.X + d.X, k.Y + d.Y)) line.Add(k);
+                    view.Mark(line, new Color(1, 0.55f, 0.1f, 0.9f), true);
+                }
                 if (hover != null)
-                {   // anteprima: la casella puntata, oppure tutta l'area d'effetto (Croce)
+                {   // anteprima: la casella puntata, oppure tutta l'area d'effetto (Croce, quadrato 3×3)
                     var hv = hover.Value;
-                    view.Mark((c.Effects.Any(x => x.Kind == "damageCross") ? Game.Cross(hv) : new[] { hv }).Where(game.Board.InMap), new Color(1, 0.55f, 0.1f, 0.9f), true);
+                    view.Mark((c.Is("damageCross") ? Game.Cross(hv) : c.Is("damageSquare") || c.Is("healSquare") ? Game.Square(hv) : new[] { hv }).Where(game.Board.InMap), new Color(1, 0.55f, 0.1f, 0.9f), true);
                 }
             }
             else if (selUnit >= 0)
@@ -130,22 +157,38 @@ namespace Guilds.Unity
             if (game.Phase == Phase.Mulligan) { Say("Prima decidete il Mulligan con i pulsanti in basso."); return; }
             if (game.Phase == Phase.Setup) { Act(game.ChooseStart(me, c)); shownTo = -1; return; }
             if (!HandVisible(me)) { Say($"Tocca a G{me + 1}: conferma il passaggio del controllo in basso."); return; }
+            if (game.Phase == Phase.Choice)
+            {   // scelta a metà di una risoluzione: una casella evidenziata, oppure le carte nella striscia in basso
+                if (game.Pending.Cells.Count > 0) Act(game.ChooseCell(me, c)); else Say("Scegli le carte nella striscia in basso, poi conferma.");
+                return;
+            }
             var at = game.UnitAt(c);
             var card = SelDef(me);
             if (card != null)
             {
                 var why = SelWhy(me);
                 if (why != null) { Say($"Non puoi giocare {card.Name}: {why}"); return; }
+                var src = SelSrc(me);
                 bool pickUnit = game.NeedsTarget(card) && card.Target != "self";
-                int fixedTarget = card.Target == "self" ? me : -1;
-                if (pickUnit && selTarget < 0)
-                {
+                int fixedTarget = card.Target == "self" ? (src ?? game.Gm(me)).Id : -1;
+                if (pickUnit && (selTarget < 0 || !game.NeedsDest(card)))
+                {   // primo bersaglio, poi gli eventuali altri: la carta parte quando non ce ne sono più da scegliere (con meno bersagli c'è GIOCA)
                     if (at == null || !markedTargets.Contains(at.Id)) { Say("Bersaglio non valido: i bersagli possibili hanno il riquadro rosso e la scritta BERSAGLIO."); return; }
-                    if (game.NeedsDest(card)) { selTarget = at.Id; dirty = true; } else Act(SelPlay(me, at.Id, null));
+                    if (selTarget < 0) selTarget = at.Id; else selMore.Add(at.Id);
+                    dirty = true;
+                    if (!game.NeedsDest(card) && game.MoreFor(me, card, selTarget, selMore).Count == 0) Act(SelPlay(me, selTarget, null));
                     return;
                 }
-                if (game.NeedsDest(card)) { Act(SelPlay(me, pickUnit ? selTarget : fixedTarget, c)); return; }
-                // nessuna scelta da fare: il clic sul proprio Guildmaster vale come «Gioca»
+                if (game.NeedsDest(card))
+                {
+                    if (game.NeedsDest2(card) && selDest == null)
+                    {   // carte con due caselle: la prima si ricorda, la seconda gioca la carta
+                        if (!game.DestsFor(card, selTarget, me, src).Contains(c)) { Say("Casella non valida: scegli una casella blu."); return; }
+                        selDest = c; dirty = true; return;
+                    }
+                    Act(SelPlay(me, pickUnit ? selTarget : fixedTarget, selDest ?? c, selDest != null ? c : (Cell?)null)); return;
+                }
+                // nessuna scelta da fare sulla board: il clic sul proprio Guildmaster vale come «Gioca»
                 if (at != null && at.Id == me) Act(SelPlay(me, fixedTarget, null)); else Say($"{card.Name} non richiede di scegliere un bersaglio: premi GIOCA in basso.");
                 return;
             }
@@ -162,7 +205,7 @@ namespace Guilds.Unity
                     var w = game.WhyNotMove(me, selUnit);
                     if (w != null) { Say(w); return; }
                     if (!game.MovesFor(selUnit).ContainsKey(c)) { Say("Casella non raggiungibile: scegli una casella verde."); return; }
-                    dodgeUnit = selUnit; dodgeDest = c; selCard = -1; dirty = true;
+                    dodgeUnit = selUnit; dodgeDest = c; Pick(-1);
                 }
                 else Act(game.Move(me, selUnit, c, -1, prefer));
             }
@@ -193,7 +236,7 @@ namespace Guilds.Unity
             G.Label(new Rect(r.x + 8, r.y + 2, r.width, 24), $"Tavolo di G{pl + 1}", bold);
             var gr = new Rect(r.x + (r.width - 134) / 2, r.y + 34, 134, 188);
             Turned(gr, u.Tapped, () => DrawCard(gr, d, g.Preset, false));
-            if (G.Button(gr, GUIContent.none, GUIStyle.none)) { selUnit = u.Id; selCard = selTarget = -1; selAbility = false; dirty = true; }
+            if (G.Button(gr, GUIContent.none, GUIStyle.none)) { selUnit = u.Id; Pick(-1); }
             float y = r.y + 228;
             G.Label(new Rect(r.x + 8, y, r.width - 12, 22), (u.Tapped ? "<color=#ffb060><b>TAPPATO</b></color>" : "<color=#90ff90><b>pronto</b></color>") + $" · Salute {g.Health(u)}/{g.MaxHealth(u)}", small); y += 22;
             string extra = (u.Venom > 0 ? $"<color=#c0ff60>Veleno ×{u.Venom}</color>  " : "") + (g.Rooted(u) ? "<color=#ff9090>Root</color>  " : "") + (g.AbilityOf(pl) != null ? (u.AbilityUsedTurn == g.Turn ? "Abilità usata" : "Abilità pronta") : "");
@@ -202,11 +245,14 @@ namespace Guilds.Unity
             for (int i = 0; i < u.Items.Count; i++) DrawSmallCard(new Rect(r.x + 8 + i * Mathf.Min(48, (r.width - 70) / Mathf.Max(1, u.Items.Count - 1 + 0.01f)), y, 56, 76), g.Def(u.Items[i]), false);
             y += 82;
             int ready = p.Resources.Count(x => !x.Tapped);
-            G.Label(new Rect(r.x + 8, y, r.width - 12, 20), $"Carte risorsa: {p.Resources.Count} (pronte {ready})", tiny); y += 22;
+            G.Label(new Rect(r.x + 8, y, r.width - 12, 20), $"Carte risorsa: {p.Resources.Count} (pronte {ready}) · T = tappa", tiny); y += 22;
             bool bld = g.Preset.C("buildings") == "si";
+            // tappare a mano una carta risorsa mette la risorsa nel pool fino a fine turno (serve, per esempio, a Chromatic Doubling)
+            bool canTap = g.Actor == pl && pl != Ai && HandVisible(pl) && (g.Phase == Phase.Main || g.Phase == Phase.Response);
             for (int i = 0; i < p.Resources.Count; i++)
             {
                 int bi = i; var rd = g.Def(p.Resources[i].CardId); var rr = new Rect(r.x + 10 + i % 3 * 64, y + i / 3 * 64 + 2, 44, 60);
+                if (canTap && !p.Resources[i].Tapped && G.Button(new Rect(rr.xMax + 1, rr.y + 18, 18, 24), "T", tinyBtn)) Act(g.TapResource(pl, bi));
                 DrawSmallCard(rr, rd, p.Resources[i].Tapped, () =>
                 {   // variante Edifici: con una carta di danno selezionata, il clic sceglie l'edificio come bersaglio
                     int me = g.Actor; var sel = SelDef(me);
@@ -246,7 +292,8 @@ namespace Guilds.Unity
             {
                 bool resp = g.Phase == Phase.Response, prep = g.Phase == Phase.Mulligan || g.Phase == Phase.Setup;
                 string who = $"G{me + 1}" + (me == Ai ? " (AI)" : "");
-                string line = prep ? $"PREPARAZIONE — {who}: {PhaseNames[(int)g.Phase]}"
+                string line = g.Phase == Phase.Choice ? $"SCELTA — {who} sceglie {(g.Pending.Cells.Count > 0 ? "una casella" : "le carte")} per {g.Def(g.Pending.Card).Name}"
+                    : prep ? $"PREPARAZIONE — {who}: {PhaseNames[(int)g.Phase]}"
                     : resp ? $"RISPOSTA — {who} risponde {(me == g.Active ? "nel PROPRIO turno" : $"nel turno di G{g.Active + 1}")} a: {StackText(g.Stack[g.Stack.Count - 1])}"
                     : g.Phase == Phase.Discard ? $"TURNO {g.Turn} DI {who} — scarto di fine turno"
                     : $"TURNO {g.Turn} DI {who} — fase principale: agisce nel proprio turno";
@@ -339,17 +386,26 @@ namespace Guilds.Unity
                         y += 26;
                     }
                 }
+                y = ExtraChoices(me, sc, rx + 20, y);
             }
             else if (selUnit >= 0)
             {
-                DrawCard(new Rect(rx + 20, y, 340, 470), g.Def(g.Units[selUnit]), g.Preset, true); y += 476;
-                if (hand != null && selUnit == me && g.AbilityOf(me) != null && (g.Phase == Phase.Main || g.Phase == Phase.Response))
-                {   // abilità propria del Guildmaster: una volta per turno
-                    string why = g.WhyNotAbility(me);
-                    GUI.enabled = why == null && !selAbility;
-                    if (G.Button(new Rect(rx + 20, y, 340, 44), selAbility ? "Abilità selezionata: scegli sulla board" : $"USA L'ABILITÀ  (costo {CardRules.Cost(g.AbilityOf(me), g.Preset)})", wrapBtn)) { selAbility = true; selCard = selTarget = -1; dirty = true; }
-                    GUI.enabled = true; y += 48;
-                    if (why != null) { G.Label(new Rect(rx + 20, y, 340, 44), "<color=#ff9090>" + why + "</color>", tiny); y += 44; }
+                var su = g.Units[selUnit];
+                DrawCard(new Rect(rx + 20, y, 340, 470), g.Def(su), g.Preset, true); y += 476;
+                if (hand != null && su.Owner == me && su.Placed && (g.Phase == Phase.Main || g.Phase == Phase.Response))
+                {   // abilità: quella del Guildmaster (una volta per turno) oppure quelle dell'alleato (ogni volta che può pagarle)
+                    var abs = g.AbilitiesOf(su);
+                    for (int i = 0; i < abs.Count; i++)
+                    {
+                        bool gm = su.Id < 2, on = selAbility && (gm ? selAbUnit < 2 : selAbUnit == su.Id && selAbIdx == i);
+                        string why = g.WhyNotAbility(me, su.Id, i); float bh = gm ? 44 : 64;
+                        GUI.enabled = why == null && !on;
+                        string label = on ? "Abilità selezionata: scegli sulla board o premi GIOCA" : gm ? $"USA L'ABILITÀ  (costo {CardRules.Cost(abs[i], g.Preset)})" : $"USA ({CardRules.AbilityCost(abs[i], g.Preset)}): {CardRules.Text(abs[i])}";
+                        if (G.Button(new Rect(rx + 20, y, 340, bh), label, gm ? wrapBtn : smallBtn)) Pick(-1, -1, gm ? -1 : su.Id, i, true);
+                        GUI.enabled = true; y += bh + 4;
+                        if (why != null) { G.Label(new Rect(rx + 20, y, 340, 40), "<color=#ff9090>" + why + "</color>", tiny); y += 40; }
+                    }
+                    if (selAbility && sc != null) y = ExtraChoices(me, sc, rx + 20, y);
                 }
             }
             if (!cardSel && hand != null && selUnit >= 0 && g.Units[selUnit].Owner == me && g.Units[selUnit].Placed && g.Phase == Phase.Main)
@@ -361,6 +417,12 @@ namespace Guilds.Unity
                     if (G.Button(new Rect(rx + 20, y, 340, 48), "Se più bersagli sono validi attacca:\n" + (at < 0 ? "scelta automatica (unità, poi Torre, poi mostro)" : choices[at].Label), wrapBtn))
                         prefer = at + 1 < choices.Count ? choices[at + 1].Code : -1;
                     y += 52;
+                }
+                if (g.Has(g.Units[selUnit], "thief"))
+                {   // Thieflings Lead: rinunciare all'attacco vale 1 risorsa del colore avversario
+                    bool no = prefer == Game.NoAttack, now = G.Toggle(new Rect(rx + 20, y, 340, 44), no, " Se entra accanto al Guildmaster avversario\n rinuncia all'attacco (+1 risorsa)");
+                    if (now != no) prefer = now ? Game.NoAttack : -1;
+                    y += 48;
                 }
                 if (g.Preset.C("attackNoMove") == "si")
                 {
@@ -395,20 +457,59 @@ namespace Guilds.Unity
                 if (G.Button(new Rect(btn.x + 160, btn.y, 160, btn.height), $"Cambia {mullSel.Count}\n(ne peschi {Mathf.Max(0, mullSel.Count - 1)})", wrapBtn)) { g.Mulligan(me, mullSel.ToList()); mullSel.Clear(); shownTo = -1; dirty = true; }
                 GUI.enabled = true;
             }
+            else if (g.Phase == Phase.Choice && g.Pending.Cells.Count > 0)
+            {   // scelta di una casella: quale preda distruggere, quale unità curare, dove far entrare il token
+                var ch = g.Pending; string un = g.Def(g.Units[ch.Unit]).Name;
+                hint = ch.Kind == "prey" ? $"{un}: più unità nemiche adiacenti. Clicca quella da DISTRUGGERE (riquadro blu)."
+                    : ch.Kind == "heal" ? $"{un}: più unità ferite adiacenti. Clicca quella da curare di {ch.Amount} (riquadro blu)."
+                    : $"{un}: clicca la casella adiacente (blu) in cui entra il token.";
+            }
+            else if (g.Phase == Phase.Choice)
+            {   // scelta di carte a metà di una risoluzione: le carte offerte stanno al posto della mano
+                var ch = g.Pending; string cn = g.Def(ch.Card).Name;
+                hint = ch.Kind == "discard" ? $"{cn}: clicca {ch.Count} carte della tua mano da SCARTARE, poi conferma."
+                    : ch.Kind == "pick" ? $"{cn}: questa è la mano di G{2 - me}. Clicca la carta che deve scartare, poi conferma."
+                    : ch.Kind == "tuck" ? $"{cn}: clicca una carta della tua mano da rimettere nel mazzo, poi scegli se in cima o in fondo."
+                    : $"{cn}: queste sono le prime carte del tuo mazzo. Clicca quella da prendere in mano; le altre vanno in fondo al mazzo.";
+                GUI.enabled = mullSel.Count == ch.Count;
+                if (ch.Kind == "tuck")
+                {
+                    if (G.Button(new Rect(btn.x, btn.y, 155, btn.height), "IN CIMA\nal mazzo", wrapBtn)) { Act(g.Choose(me, mullSel.ToList())); mullSel.Clear(); }
+                    if (G.Button(new Rect(btn.x + 165, btn.y, 155, btn.height), "IN FONDO\nal mazzo", wrapBtn)) { Act(g.Choose(me, mullSel.ToList(), true)); mullSel.Clear(); }
+                }
+                else if (G.Button(btn, $"CONFERMA\n({mullSel.Count} di {ch.Count})", wrapBtn)) { Act(g.Choose(me, mullSel.ToList())); mullSel.Clear(); }
+                GUI.enabled = true;
+            }
             else if (g.Phase == Phase.Discard) hint = $"G{me + 1}: hai più di {g.Preset.N("handLimit")} carte. Clicca una carta per scartarla.";
             else if (dodgeUnit >= 0) hint = $"<color=#ffcc66>Spostamento in risposta verso {dodgeDest}: clicca nella mano la carta da SCARTARE per pagarlo.</color> Esc per annullare.";
             else if (cardSel)
             {
-                var c = sc; string why = SelWhy(me);
+                var c = sc; string why = SelWhy(me); bool pickUnit = g.NeedsTarget(c) && c.Target != "self";
                 if (why != null) hint = $"<color=#ff9090>Non puoi giocare {c.Name}: {why}</color>";
-                else if (g.NeedsTarget(c) && c.Target != "self") hint = selTarget < 0 ? $"{c.Name}: clicca sulla board un'unità col riquadro rosso e la scritta BERSAGLIO." : $"{c.Name}: ora clicca la casella di destinazione (blu).";
+                else if (pickUnit && selTarget < 0) hint = $"{c.Name}: clicca sulla board un'unità col riquadro rosso e la scritta BERSAGLIO.";
+                else if (pickUnit && !g.NeedsDest(c))
+                {   // bersagli oltre il primo: si può fermarsi prima del massimo, se la carta lo permette
+                    bool enough = selMore.Count >= g.MoreMin(c);
+                    hint = $"{c.Name}: clicca un'altra unità col riquadro rosso" + (c.MoreKind == "seer" ? " (la tua unità che vede il bersaglio)." : $" (ancora {c.MoreMax - selMore.Count})" + (enough ? ", oppure premi GIOCA per fermarti qui." : "."));
+                    if (enough && G.Button(btn, $"GIOCA\ncon {1 + selMore.Count} bersagli", wrapBtn)) Act(SelPlay(me, selTarget, null));
+                }
+                else if (pickUnit) hint = $"{c.Name}: ora clicca la casella di destinazione (blu).";
                 else if (g.NeedsDest(c)) hint = c.Type == CardType.Ally && g.Preset.C("sameName") == "sostituisce" && g.Namesakes(me, c).Count > 0 ? $"{c.Name}: hai già una pedina con questo nome. Clicca la sua casella (blu) per sostituirla: resta dov'è, torna a vita piena e perde il veleno."
-                    : c.Type == CardType.Ally ? $"{c.Name}: clicca una casella blu per evocarlo lì." + (g.Preset.C("summonSick") == "si" && !c.Keywords.Contains("swift") ? " Entra tappato: agirà dal tuo prossimo turno." : " Entra pronto.") : c.Target == "self" ? $"{c.Name}: clicca la casella di destinazione (blu)." : $"{c.Name}: clicca una casella blu (in linea di vista). Colpisce quella casella e le 4 adiacenti in orizzontale e verticale, anche le tue unità.";
+                    : c.Type == CardType.Ally ? $"{c.Name}: clicca una casella blu per evocarlo lì." + (g.Preset.C("summonSick") == "si" && !c.Keywords.Contains("swift") ? " Entra tappato: agirà dal tuo prossimo turno." : " Entra pronto.")
+                    : selDest != null ? $"{c.Name}: ora clicca la seconda casella (blu). Esc per ricominciare."
+                    : g.NeedsDest2(c) ? $"{c.Name}: clicca la prima delle due caselle (blu)."
+                    : c.Is("damageCross") ? $"{c.Name}: clicca una casella blu (in linea di vista). Colpisce quella casella e le 4 adiacenti in orizzontale e verticale, anche le tue unità."
+                    : c.Is("damageSquare") || c.Is("healSquare") ? $"{c.Name}: clicca una casella blu (in linea di vista): è il centro del quadrato 3×3." + (c.Is("damageSquare") ? " Colpisce anche le tue unità." : "")
+                    : c.Is("reanimate") ? $"{c.Name}: scegli a destra l'unità da riportare in campo, poi clicca la casella blu in cui entra."
+                    : $"{c.Name}: clicca la casella di destinazione (blu).";
                 else
                 {
                     hint = c.Type == CardType.Resource ? $"{c.Name} è una carta risorsa: giocarla è gratis (una per turno). Resta in gioco e dal tuo PROSSIMO turno produce 1 risorsa a ogni inizio turno."
-                        : c.Type == CardType.Item ? $"{c.Name}: oggetto, verrà assegnato al tuo Guildmaster. Costa le risorse indicate sulla carta." : $"{c.Name}: premi GIOCA. Costa le risorse indicate sulla carta.";
-                    if (G.Button(btn, $"GIOCA\n{c.Name}", wrapBtn)) Act(SelPlay(me, c.Target == "self" ? me : -1, null));
+                        : c.Type == CardType.Item ? $"{c.Name}: oggetto, verrà assegnato al tuo Guildmaster. Costa le risorse indicate sulla carta."
+                        : g.Dirs(c) > 0 ? $"{c.Name}: scegli la direzione nel riquadro a destra, poi premi GIOCA."
+                        : c.Is("drawX") ? $"{c.Name}: scegli X nel riquadro a destra, poi premi GIOCA."
+                        : $"{c.Name}: premi GIOCA. Costa le risorse indicate sulla carta.";
+                    if (G.Button(btn, $"GIOCA\n{c.Name}", wrapBtn)) Act(SelPlay(me, c.Target == "self" ? (SelSrc(me) ?? g.Gm(me)).Id : -1, null));
                 }
             }
             else if (g.Phase == Phase.Response)
@@ -442,26 +543,34 @@ namespace Guilds.Unity
                 }
                 else
                 {
-                    float cw = Mathf.Min(156, (hr.width - 20) / Mathf.Max(1, hand.Count));
-                    for (int i = 0; i < hand.Count; i++)
+                    // durante una scelta le carte offerte (mano propria, mano avversaria, cima del mazzo) stanno al posto della mano;
+                    // dopo la mano, le carte degli scarti che si possono rigiocare col Flashback
+                    bool choosing = g.Phase == Phase.Choice && g.Pending.Cells.Count == 0, marking = choosing || g.Phase == Phase.Mulligan; var pile = g.Players[me].Discard;
+                    var shown = choosing ? g.Pending.Cards : hand;
+                    var flash = marking || g.Phase == Phase.Discard ? new List<int>() : Enumerable.Range(0, pile.Count).Where(k => g.Def(pile[k]).Flashback > 0).ToList();
+                    int n = shown.Count + flash.Count;
+                    float cw = Mathf.Min(156, (hr.width - 20) / Mathf.Max(1, n));
+                    for (int i = 0; i < n; i++)
                     {
-                        bool picked = g.Phase == Phase.Mulligan ? mullSel.Contains(i) : i == selCard;
+                        int di = i < shown.Count ? -1 : flash[i - shown.Count]; bool fb = di >= 0;
+                        bool picked = marking ? mullSel.Contains(i) : fb ? selFlash == di : i == selCard;
                         var r = new Rect(hr.x + 10 + i * cw, cy + (picked ? 0 : 14), 150, 208);
-                        bool ok = g.Phase == Phase.Discard || g.Phase == Phase.Mulligan || g.WhyNotPlay(me, i) == null;
+                        bool ok = g.Phase == Phase.Discard || marking || (fb ? g.WhyNotFlashback(me, di) : g.WhyNotPlay(me, i)) == null;
                         if (picked) Fill(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), Color.yellow);
                         var o = GUI.color; if (!ok) GUI.color = new Color(1, 1, 1, 0.5f);
-                        DrawCard(r, g.Def(hand[i]), g.Preset, false); GUI.color = o;
+                        DrawCard(r, g.Def(fb ? pile[di] : shown[i]), g.Preset, false); GUI.color = o;
+                        if (fb) { Fill(new Rect(r.x, r.yMax - 22, r.width, 22), new Color(0.35f, 0.1f, 0.45f, 0.95f)); G.Label(new Rect(r.x + 4, r.yMax - 22, r.width, 22), "DAGLI SCARTI · Flashback", tiny); }
                         if (G.Button(r, GUIContent.none, GUIStyle.none))
                         {
-                            if (g.Phase == Phase.Mulligan) { if (!mullSel.Remove(i)) mullSel.Add(i); }
+                            if (marking) { if (!mullSel.Remove(i)) mullSel.Add(i); }
                             else if (g.Phase == Phase.Discard) Act(g.DiscardCard(me, i));
-                            else if (dodgeUnit >= 0) { int du = dodgeUnit; Act(g.Move(me, du, dodgeDest, i)); }
-                            else { selCard = selCard == i ? -1 : i; selTarget = -1; selUnit = -1; selAbility = false; selDrop.Clear(); dirty = true; }
+                            else if (dodgeUnit >= 0) { if (!fb) { int du = dodgeUnit; Act(g.Move(me, du, dodgeDest, i)); } }
+                            else { selUnit = -1; if (fb) Pick(-1, selFlash == di ? -1 : di); else Pick(selCard == i ? -1 : i); }
                         }
                     }
                 }
             }
-            if (shownTo != me && shownTo >= 0 && !showBoth) { shownTo = -1; selCard = selTarget = dodgeUnit = -1; selAbility = false; mullSel.Clear(); dirty = true; } // l'attore è cambiato: copri la mano
+            if (shownTo != me && shownTo >= 0 && !showBoth) { shownTo = -1; dodgeUnit = -1; Pick(-1); mullSel.Clear(); } // l'attore è cambiato: copri la mano
 
             DrawTable(new Rect(LeftW, TopH, TableW, H - TopH - HandH), 0);
             DrawTable(new Rect(W - RightW - TableW, TopH, TableW, H - TopH - HandH), 1);
@@ -503,6 +612,46 @@ namespace Guilds.Unity
             }
         }
 
+        /// <summary>Scelte che non si fanno sulla board: direzione, X di Consuming Visions, unità da riportare in campo. Restituisce la nuova y.</summary>
+        float ExtraChoices(int me, CardDef c, float x, float y)
+        {
+            var g = game; int nd = g.Dirs(c);
+            if (nd > 0)
+            {   // griglia 3×3 senza il centro; con 4 direzioni solo la croce. Nord = verso le righe alte, est = verso la colonna H
+                string[] names = { "N", "NE", "E", "SE", "S", "SO", "O", "NO" }; int[] gx = { 1, 2, 2, 2, 1, 0, 0, 0 }, gy = { 0, 0, 1, 2, 2, 2, 1, 0 };
+                G.Label(new Rect(x, y, 340, 22), "Direzione (N = righe alte, E = verso la colonna H):", tiny); y += 24;
+                for (int i = 0; i < nd; i++)
+                {
+                    int d = nd == 4 ? i * 2 : i; var oc = GUI.color; if (i == selX) GUI.color = new Color(0.6f, 1, 0.6f);
+                    if (G.Button(new Rect(x + gx[d] * 50, y + gy[d] * 36, 46, 32), names[d])) { selX = i; dirty = true; }
+                    GUI.color = oc;
+                }
+                G.Label(new Rect(x + 164, y + 40, 176, 26), "verso " + Game.DirNames[nd == 4 ? selX * 2 : selX], small);
+                y += 114;
+            }
+            if (c.Is("drawX"))
+            {
+                selX = Mathf.Clamp(selX, 0, g.Health(g.Gm(me)) - 1);
+                G.Label(new Rect(x, y + 4, 246, 26), $"X = {selX}: {selX} danni al tuo Guildmaster, peschi {selX + 1}", tiny);
+                if (G.Button(new Rect(x + 250, y, 42, 30), "-")) selX--;
+                if (G.Button(new Rect(x + 296, y, 42, 30), "+")) selX++;
+                y += 36;
+            }
+            if (c.Is("reanimate"))
+            {
+                var pile = g.Players[me].Discard; var allies = Enumerable.Range(0, pile.Count).Where(i => g.Def(pile[i]).Type == CardType.Ally).ToList();
+                if (!allies.Contains(selX)) selX = allies.FirstOrDefault();
+                G.Label(new Rect(x, y, 340, 22), "Unità da riportare in campo:", small); y += 24;
+                foreach (int i in allies.Take(6))
+                {
+                    var oc = GUI.color; if (i == selX) GUI.color = new Color(0.6f, 1, 0.6f);
+                    if (G.Button(new Rect(x, y, 340, 28), g.Def(pile[i]).Name)) selX = i;
+                    GUI.color = oc; y += 30;
+                }
+            }
+            return y;
+        }
+
         void BoardLabels()
         {
             var b = game.Board;
@@ -539,9 +688,10 @@ namespace Guilds.Unity
             }
             foreach (var u in game.Units.Where(u => u.Placed))
             {
-                Tag(view.World(u.Pos, view.Top(u.Pos) + 1.55f), $"G{u.Owner + 1} {game.Def(u).Name.Split(' ')[0]} · Att {game.Attack(u)} · Sal {game.Health(u)}/{game.MaxHealth(u)}" + (game.Preset.C("moveStyle") != "passi" ? " · " + Names.Role(game.RoleOf(u)) : "") + (u.Tapped ? " TAPPATA" : ""),
+                Tag(view.World(u.Pos, view.Top(u.Pos) + 1.55f), $"G{u.Owner + 1} {game.Def(u).Name.Split(' ')[0]} · Att {game.Attack(u)} · Sal {game.Health(u)}/{game.MaxHealth(u)}" + (game.Preset.C("moveStyle") != "passi" ? " · " + Names.Role(game.RoleOf(u)) : "") + (u.Tapped ? " TAPPATA" : "")
+                    + (u.Stealth ? " · Stealth" : "") + (game.Armor(u) > 0 ? $" · Armor {game.Armor(u)}" : "") + (u.Id >= 2 && u.Venom > 0 ? $" · veleno {u.Venom}" : "") + (game.Has(u, "frozen") ? " · FROST" : ""),
                     Color.Lerp(assets.GuildColor(game.Def(u).Guild), Color.black, 0.45f));
-                if (selTarget < 0 && markedTargets.Contains(u.Id)) Tag(view.World(u.Pos, view.Top(u.Pos) + 1.95f), "BERSAGLIO", new Color(0.8f, 0, 0, 0.9f));
+                if (markedTargets.Contains(u.Id)) Tag(view.World(u.Pos, view.Top(u.Pos) + 1.95f), "BERSAGLIO", new Color(0.8f, 0, 0, 0.9f));
             }
         }
 

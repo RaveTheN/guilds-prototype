@@ -1,6 +1,6 @@
 # Resoconto partita — Guilds prototipo
 
-- Versione prototipo: 0.13.0 (M4+)
+- Versione prototipo: 0.15.0 (M5)
 - Preset: P01 — Duello dei Guildmaster — TEST PARZIALE
 - Mappa: mappa_8x8 (originale)
 - Simbolo gilda gialla: stivale
@@ -55,7 +55,7 @@
 - Vittoria distruggendo la Torre: no
 - Mostri (caselle M): inerti
 - Vita dei mostri: persistente
-- Quando un mostro è sconfitto: resta
+- Quando un mostro è sconfitto: nuovo
 - Mostro della cura (sconfitto: il Guildmaster di chi lo sconfigge si cura) — carte nel mazzo dei mostri: 4
 - Mostro «cura»: punti vita: 4
 - Mostro «cura»: danno restituito a chi è a contatto: 1
@@ -167,8 +167,8 @@ nota di prova
 - T3 Polvere accecante (test): Nebros Clearmind -2 attack fino alla fine del turno 3.
 - T3 Dalia Shadowstep usa la sua abilità su Nebros Clearmind (costo [Stivale]).
 - T3 G1 passa.
-- T3 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 17/20).
 - T3 [auto] Nebros Clearmind riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T3 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 17/20).
 - T3 Dalia Shadowstep si tappa e muove: A5 → B4 → B3.
 - T3 G1 passa.
 - T3 [auto] Nebros Clearmind riceve un segnalino veleno da Dalia Shadowstep (Venomous).
@@ -199,8 +199,8 @@ nota di prova
 - T5 [auto] G2 pesca una carta.
 - T5 Dalia Shadowstep usa la sua abilità su Nebros Clearmind (costo [Stivale]).
 - T5 G1 passa.
-- T5 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 11/20).
 - T5 [auto] Nebros Clearmind riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T5 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 11/20).
 - T5 G2 gioca Toxic Shiv (test) su Nebros Clearmind (costo [Stivale]).
 - T5 G1 passa.
 - T5 Toxic Shiv (test): 1 danni a Nebros Clearmind (Salute 10/20).
@@ -223,8 +223,8 @@ nota di prova
 - T6 Nebros Clearmind usa la sua abilità su Dalia Shadowstep verso A3 (costo [Fiamma]).
 - T6 Dalia Shadowstep usa la sua abilità su Nebros Clearmind (costo [Stivale]).
 - T6 G1 passa.
-- T6 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 6/20).
 - T6 [auto] Nebros Clearmind riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T6 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 6/20).
 - T6 G2 passa.
 - T6 Fiamma di Nebros: Dalia Shadowstep è spostato da C3 a A3.
 - T6 Nebros Clearmind si tappa e muove: C2 → B2.
@@ -242,8 +242,8 @@ nota di prova
 - T7 Venom Blades (test) è assegnato a Dalia Shadowstep.
 - T7 Dalia Shadowstep usa la sua abilità su Nebros Clearmind (costo [Stivale]).
 - T7 G1 passa.
-- T7 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 3/20).
 - T7 [auto] Nebros Clearmind riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T7 Lama di Dalia: 1 danni a Nebros Clearmind (Salute 3/20).
 - T7 Dalia Shadowstep si tappa e muove: A3 → A2 → B1.
 - T7 G1 passa.
 - T7 [auto] Nebros Clearmind riceve un segnalino veleno da Dalia Shadowstep (Venomous).

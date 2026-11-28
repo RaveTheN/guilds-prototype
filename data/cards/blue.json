@@ -205,5 +205,407 @@
   "health": 2,
   "range": "ranged",
   "role": "queen"
+ },
+ {
+  "id": "b_towers_watch",
+  "version": 1,
+  "name": "Tower's Watch",
+  "guild": "Blue",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Taunt e Flying",
+  "rationale": "Valori del foglio.",
+  "attack": 2,
+  "health": 6,
+  "range": "ranged",
+  "role": "bishop",
+  "keywords": [
+   "taunt",
+   "flying"
+  ]
+ },
+ {
+  "id": "b_senet",
+  "version": 1,
+  "name": "Senet, Hand of the Dean",
+  "guild": "Blue",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Rimozione dal gioco con i danni in mischia",
+  "rationale": "Valori del foglio.",
+  "attack": 1,
+  "health": 5,
+  "range": "melee",
+  "role": "rook",
+  "keywords": [
+   "unique",
+   "exiler"
+  ]
+ },
+ {
+  "id": "b_acyrem",
+  "version": 1,
+  "name": "Acyrem, Dragon Keeper of the Tower",
+  "guild": "Blue",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 3,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Unique, Flying e carica in linea retta",
+  "rationale": "Valori del foglio. Decisione di Peppe del 28 nov 2026: il costo «AC, EC» è Tap + UU; se è bloccato da Root o Frost non si sposta ma fa i danni lo stesso.",
+  "attack": 2,
+  "health": 6,
+  "range": "melee",
+  "role": "queen",
+  "keywords": [
+   "unique",
+   "flying"
+  ],
+  "abilities": [
+   {
+    "costColored": 2,
+    "costGeneric": 0,
+    "target": "none",
+    "effects": [
+     {
+      "kind": "dash",
+      "amount": 2
+     }
+    ],
+    "tap": true
+   }
+  ]
+ },
+ {
+  "id": "b_ordan",
+  "version": 1,
+  "name": "Ordan, Shield of the Dean",
+  "guild": "Blue",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Taunt, Stealth e danni deviati su di sé",
+  "rationale": "Decisione di Peppe del 28 nov 2026: 1/4 invece di 1/8; prende sempre i danni delle unità amiche adiacenti, senza chiedere. Il nome è una proposta.",
+  "attack": 1,
+  "health": 4,
+  "range": "melee",
+  "role": "pawn",
+  "keywords": [
+   "unique",
+   "taunt",
+   "stealth",
+   "guardian"
+  ]
+ },
+ {
+  "id": "b_arknums_librarian",
+  "version": 1,
+  "name": "Arknum's Librarian",
+  "guild": "Blue",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Guardare le prime carte del mazzo e sceglierne una",
+  "rationale": "Valori del foglio. Le due carte non scelte vanno in fondo al mazzo.",
+  "attack": 1,
+  "health": 6,
+  "range": "melee",
+  "role": "pawn",
+  "abilities": [
+   {
+    "costColored": 0,
+    "costGeneric": 3,
+    "target": "none",
+    "effects": [
+     {
+      "kind": "peek",
+      "amount": 3
+     }
+    ],
+    "tap": false
+   }
+  ]
+ },
+ {
+  "id": "b_vortex_adept",
+  "version": 1,
+  "name": "Vortex Adept",
+  "guild": "Blue",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Ritorno in mano di più unità",
+  "rationale": "Valori del foglio. Il nome è una proposta.",
+  "attack": 2,
+  "health": 4,
+  "range": "ranged",
+  "role": "bishop",
+  "abilities": [
+   {
+    "costColored": 0,
+    "costGeneric": 3,
+    "target": "none",
+    "effects": [
+     {
+      "kind": "bounceAround",
+      "amount": 0
+     }
+    ],
+    "tap": false
+   }
+  ]
+ },
+ {
+  "id": "b_towers_mender",
+  "version": 1,
+  "name": "Tower's Mender",
+  "guild": "Blue",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Innesco ENTERS: cura a tutte le unità amiche in linea di vista",
+  "rationale": "Valori del foglio. Il nome è una proposta.",
+  "attack": 1,
+  "health": 4,
+  "range": "melee",
+  "role": "knight",
+  "enters": [
+   {
+    "kind": "healLos",
+    "amount": 2
+   }
+  ]
+ },
+ {
+  "id": "b_stormcaller_novice",
+  "version": 1,
+  "name": "Stormcaller Novice",
+  "guild": "Blue",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 2,
+  "target": "none",
+  "effects": [],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Innesco ENTERS: danni a tutte le unità nemiche in vista",
+  "rationale": "2/3 per 3 risorse; speculare a Tower's Mender.",
+  "attack": 2,
+  "health": 3,
+  "range": "ranged",
+  "role": "rook",
+  "enters": [
+   {
+    "kind": "damageLos",
+    "amount": 1
+   }
+  ]
+ },
+ {
+  "id": "b_digging_in_the_tome",
+  "version": 1,
+  "name": "Digging in the Tome",
+  "guild": "Blue",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "draw",
+    "amount": 2
+   },
+   {
+    "kind": "tuck",
+    "amount": 1
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Pesca e carta rimessa in cima o in fondo al mazzo",
+  "rationale": "Costo ed effetto del foglio."
+ },
+ {
+  "id": "b_imponent_recall",
+  "version": 1,
+  "name": "Imponent Recall",
+  "guild": "Blue",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "bounceCells",
+    "amount": 0
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Ritorno in mano da due caselle adiacenti",
+  "rationale": "Costo ed effetto del foglio. La prima casella deve contenere un'unità nemica non Guildmaster in linea di vista."
+ },
+ {
+  "id": "b_unexpected_reverse",
+  "version": 1,
+  "name": "Unexpected Reverse",
+  "guild": "Blue",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "swap",
+    "amount": 5
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Scambio di posto fra due caselle",
+  "rationale": "Costo ed effetto del foglio."
+ },
+ {
+  "id": "b_frost2",
+  "version": 1,
+  "name": "Frost",
+  "guild": "Blue",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "any",
+  "effects": [
+   {
+    "kind": "mod",
+    "amount": 1,
+    "stat": "frozen",
+    "duration": "permanent"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Blocco permanente di movimento e attacco",
+  "rationale": "Decisione di Peppe del 28 nov 2026: dura finché non viene rimossa; non si può assegnare al Guildmaster avversario.",
+  "keywords": [
+   "notEnemyGm"
+  ]
+ },
+ {
+  "id": "b_time_conundrum",
+  "version": 1,
+  "name": "Time Conundrum",
+  "guild": "Blue",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "extraTurn",
+    "amount": 2
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Turno extra",
+  "rationale": "Vale il testo più a destra del foglio. Decisione di Peppe del 28 nov 2026: deve essere la prima azione giocata nel turno; prima si può fare altro.",
+  "keywords": [
+   "first"
+  ]
+ },
+ {
+  "id": "b_countermove",
+  "version": 1,
+  "name": "Countermove",
+  "guild": "Blue",
+  "type": "Instant",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "counter",
+    "amount": 0
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Neutralizzare una carta in pila",
+  "rationale": "Costo ed effetto del foglio. È un'istantanea: deve poter rispondere."
+ },
+ {
+  "id": "b_fireball",
+  "version": 1,
+  "name": "Fireball",
+  "guild": "Blue",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 9,
+  "target": "any",
+  "effects": [
+   {
+    "kind": "damage",
+    "amount": 20
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Costo fuori scala",
+  "rationale": "Costo ed effetto del foglio. Con 10 carte risorsa nel mazzo serve averle tutte in gioco.",
+  "keywords": [
+   "champion"
+  ]
+ },
+ {
+  "id": "b_dismissal",
+  "version": 1,
+  "name": "Dismissal",
+  "guild": "Blue",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "any",
+  "effects": [
+   {
+    "kind": "bounce",
+    "amount": 0
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Wizards",
+  "tests": "Ritorno in mano di un'unità",
+  "rationale": "Costo ed effetto del foglio. Il nome è una proposta.",
+  "keywords": [
+   "nonGm"
+  ]
  }
 ]

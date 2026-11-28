@@ -214,5 +214,403 @@
   "keywords": [
    "swift"
   ]
+ },
+ {
+  "id": "y_fogswamps_runner",
+  "version": 1,
+  "name": "Fogswamps Runner",
+  "guild": "Yellow",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Stealth e Venomous",
+  "rationale": "Valori del foglio.",
+  "attack": 2,
+  "health": 4,
+  "range": "melee",
+  "role": "knight",
+  "keywords": [
+   "stealth",
+   "venomous"
+  ]
+ },
+ {
+  "id": "y_deadly_roofdroppers",
+  "version": 1,
+  "name": "Deadly Roofdroppers",
+  "guild": "Yellow",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 2,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Evocazione accanto a un nemico, che viene distrutto",
+  "rationale": "Valori del foglio. Se entra accanto a più nemici validi, il giocatore sceglie quale distruggere.",
+  "attack": 3,
+  "health": 3,
+  "range": "melee",
+  "role": "rook",
+  "keywords": [
+   "ambush"
+  ]
+ },
+ {
+  "id": "y_rhaltar",
+  "version": 1,
+  "name": "Rhaltar, the Untamed One",
+  "guild": "Yellow",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 3,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Unique, Stealth, Flying, innesco ENTERS e scarto a caso",
+  "rationale": "Valori del foglio.",
+  "attack": 2,
+  "health": 6,
+  "range": "melee",
+  "role": "queen",
+  "keywords": [
+   "unique",
+   "stealth",
+   "flying",
+   "mugger"
+  ],
+  "enters": [
+   {
+    "kind": "damageOwnGm",
+    "amount": 4
+   }
+  ]
+ },
+ {
+  "id": "y_fogswamps_stalker",
+  "version": 1,
+  "name": "Fogswamps Stalker",
+  "guild": "Yellow",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Stealth, Swift e Venomous a distanza",
+  "rationale": "Valori del foglio.",
+  "attack": 1,
+  "health": 2,
+  "range": "ranged",
+  "role": "bishop",
+  "keywords": [
+   "stealth",
+   "swift",
+   "venomous"
+  ]
+ },
+ {
+  "id": "y_masked_abomination",
+  "version": 1,
+  "name": "Masked Abomination",
+  "guild": "Yellow",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Taunt e Venomous con movimento ridotto",
+  "rationale": "Valori del foglio.",
+  "attack": 1,
+  "health": 8,
+  "range": "melee",
+  "role": "pawn",
+  "keywords": [
+   "venomous",
+   "taunt"
+  ],
+  "move": -1
+ },
+ {
+  "id": "y_thieflings_lead",
+  "version": 1,
+  "name": "Thieflings Lead",
+  "guild": "Yellow",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [],
+  "originKind": "adattamento",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Risorsa del colore avversario rinunciando all'attacco",
+  "rationale": "Decisione di Peppe del 28 nov 2026: al posto di «exhaust», puoi scegliere di non attaccare; se lo fai, aggiungi 1 risorsa del tipo dell'avversario.",
+  "attack": 1,
+  "health": 3,
+  "range": "ranged",
+  "role": "knight",
+  "keywords": [
+   "swift",
+   "thief"
+  ],
+  "move": 2
+ },
+ {
+  "id": "y_gutter_informant",
+  "version": 1,
+  "name": "Gutter Informant",
+  "guild": "Yellow",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Innesco ENTERS: scarto a caso dell'avversario",
+  "rationale": "1/2 per 1 risorsa.",
+  "attack": 1,
+  "health": 2,
+  "range": "ranged",
+  "role": "bishop",
+  "enters": [
+   {
+    "kind": "discardRandom",
+    "amount": 1
+   }
+  ]
+ },
+ {
+  "id": "y_crippling_lurker",
+  "version": 1,
+  "name": "Crippling Lurker",
+  "guild": "Yellow",
+  "type": "Ally",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Stealth e rallentamento di chi viene danneggiato",
+  "rationale": "2/3 per 2 risorse; Movimento -2 fino alla fine del prossimo turno del proprietario.",
+  "attack": 2,
+  "health": 3,
+  "range": "melee",
+  "role": "pawn",
+  "keywords": [
+   "stealth",
+   "crippler"
+  ]
+ },
+ {
+  "id": "y_pickpocketing",
+  "version": 1,
+  "name": "Pickpocketing",
+  "guild": "Yellow",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "pickDiscard",
+    "amount": 1
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Guardare la mano avversaria e scegliere la carta da far scartare",
+  "rationale": "Costo ed effetto del foglio."
+ },
+ {
+  "id": "y_invipoison",
+  "version": 1,
+  "name": "Invipoison",
+  "guild": "Yellow",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "any",
+  "effects": [
+   {
+    "kind": "damage",
+    "amount": 1
+   },
+   {
+    "kind": "mod",
+    "amount": 1,
+    "stat": "swift",
+    "duration": "turn"
+   },
+   {
+    "kind": "mod",
+    "amount": 4,
+    "stat": "move",
+    "duration": "turn"
+   },
+   {
+    "kind": "mod",
+    "amount": 2,
+    "stat": "attack",
+    "duration": "turn"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Danno e potenziamenti sulla stessa unità",
+  "rationale": "Costo ed effetto del foglio. I bonus durano fino a fine turno (il foglio non lo dice)."
+ },
+ {
+  "id": "y_unexpected_comeback",
+  "version": 1,
+  "name": "Unexpected Comeback",
+  "guild": "Yellow",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "reanimate",
+    "amount": 1
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Ritorno in campo di un'unità dagli scarti",
+  "rationale": "Decisione di Peppe del 28 nov 2026: rientra con 1 danno permanente (un segnalino). Segue le regole normali di evocazione."
+ },
+ {
+  "id": "y_steely_knife_backstab",
+  "version": 1,
+  "name": "Steely Knife Backstab",
+  "guild": "Yellow",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 1,
+  "target": "any",
+  "effects": [
+   {
+    "kind": "destroy",
+    "amount": 0
+   },
+   {
+    "kind": "unexhaust",
+    "amount": 0,
+    "stat": "gm"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Distruzione senza danni e Unexhaust del Guildmaster",
+  "rationale": "Costo ed effetto del foglio.",
+  "keywords": [
+   "nonGm",
+   "nearGm"
+  ]
+ },
+ {
+  "id": "y_consuming_visions",
+  "version": 1,
+  "name": "Consuming Visions",
+  "guild": "Yellow",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 2,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "drawX",
+    "amount": 1
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Costo aggiuntivo in Salute del Guildmaster",
+  "rationale": "Costo ed effetto del foglio."
+ },
+ {
+  "id": "y_obnoxious_volley",
+  "version": 1,
+  "name": "Obnoxious Volley",
+  "guild": "Yellow",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 2,
+  "target": "any",
+  "effects": [
+   {
+    "kind": "volley",
+    "amount": 2
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Fino a 3 bersagli e segnalini veleno",
+  "rationale": "Costo ed effetto del foglio.",
+  "moreMax": 2,
+  "moreKind": "any"
+ },
+ {
+  "id": "y_taint",
+  "version": 1,
+  "name": "Taint",
+  "guild": "Yellow",
+  "type": "Action",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "any",
+  "effects": [
+   {
+    "kind": "damage",
+    "amount": 1
+   },
+   {
+    "kind": "modMore",
+    "amount": 1,
+    "stat": "venomous",
+    "duration": "nextTurn"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Rogues",
+  "tests": "Linea di vista da un'altra tua unità, che ottiene Venomous",
+  "rationale": "Costo ed effetto del foglio. Scegli tu quale tua unità, fra quelle che vedono il bersaglio, ottiene Venomous.",
+  "keywords": [
+   "seenByAlly"
+  ],
+  "moreMax": 1,
+  "moreKind": "seer"
+ },
+ {
+  "id": "y_blinding_powder",
+  "version": 1,
+  "name": "Blinding Powder",
+  "guild": "Yellow",
+  "type": "Instant",
+  "costColored": 1,
+  "costGeneric": 0,
+  "target": "enemy",
+  "effects": [
+   {
+    "kind": "mod",
+    "amount": -2,
+    "stat": "attack",
+    "duration": "turn"
+   }
+  ],
+  "originKind": "nuova proposta",
+  "originSource": "proposta del 28 nov 2026 per arrivare a 8 unità e 8 azioni per gilda, approvata da Peppe",
+  "tests": "Unica istantanea gialla del set: riduce un attacco in risposta",
+  "rationale": "-2 Attacco per un turno a 1 risorsa."
  }
 ]

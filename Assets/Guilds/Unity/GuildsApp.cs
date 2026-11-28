@@ -23,7 +23,7 @@ namespace Guilds.Unity
         DateTime started; string notes = "", flash = ""; float flashUntil;
 
         const float H = 1080; float W, scale;
-        GUIStyle lbl, small, bold, title, dark, darkSmall, center, wrapBtn, tiny; float styleScale;
+        GUIStyle lbl, small, bold, title, dark, darkSmall, center, wrapBtn, smallBtn, tinyBtn, tiny; float styleScale;
 
         void Awake()
         {
@@ -59,6 +59,8 @@ namespace Guilds.Unity
             darkSmall = new GUIStyle(small) { normal = { textColor = Color.black } };
             center = new GUIStyle(title) { alignment = TextAnchor.MiddleCenter };
             wrapBtn = new GUIStyle(GUI.skin.button) { fontSize = F(16), wordWrap = true, richText = true };
+            smallBtn = new GUIStyle(wrapBtn) { fontSize = F(12), alignment = TextAnchor.MiddleLeft };   // pulsanti col testo di un'abilità
+            tinyBtn = new GUIStyle(GUI.skin.button) { fontSize = F(11), padding = new RectOffset(0, 0, 0, 0) };
             GUI.skin.button.fontSize = F(16); GUI.skin.toggle.fontSize = F(16); GUI.skin.textField.fontSize = F(16); GUI.skin.textArea.fontSize = F(16);
         }
 
@@ -167,7 +169,7 @@ namespace Guilds.Unity
             assets = new Assets(DataRoot, preset.Theme);
             view?.Destroy(); view = new BoardView(); view.Build(game.Board, assets);
             for (int i = 0; i < 2; i++) view.SetTowerColor(i, assets.GuildColor(game.Def(game.Gm(i)).Guild));
-            started = DateTime.Now; notes = ""; exported = null; prefer = -1; selCard = selTarget = selUnit = -1; selAbility = false; shownTo = -1; showBoth = false; overlay = null; mullSel.Clear(); yaw = 0;
+            started = DateTime.Now; notes = ""; exported = null; prefer = -1; selUnit = -1; Pick(-1); shownTo = -1; showBoth = false; overlay = null; mullSel.Clear(); yaw = 0;
             aiRng = new Rng(seed + 1000);
             if (vsAi) game.Say(-1, "info", "G2 è guidato dall'AI (giocatore automatico semplice).", true);
             mode = Mode.Play; dirty = true;

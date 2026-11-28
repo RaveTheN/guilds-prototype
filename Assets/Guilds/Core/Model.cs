@@ -7,7 +7,7 @@ namespace Guilds.Core
 {
     public enum Guild { Red, Blue, Green, Yellow }
     public enum CardType { Guildmaster, Resource, Action, Instant, Item, Ally }
-    public enum Phase { Setup, Main, Response, Discard, Over, Mulligan }
+    public enum Phase { Setup, Main, Response, Discard, Over, Mulligan, Choice }
 
     public struct Cell : IEquatable<Cell>
     {
@@ -23,10 +23,10 @@ namespace Guilds.Core
 
     public class EffectDef
     {
-        public string Kind;      // damage | heal | mod | root | reposition | damageCross | healOwn
+        public string Kind;      // damage | heal | mod | root | reposition | damageCross | healOwn | … (elenco completo: PresetSchema.Caps)
         public int Amount;
-        public string Stat;      // per mod: attack | health | move
-        public string Duration;  // per mod: turn | targetNextTurn | permanent
+        public string Stat;      // per mod: attack | health | move | armor, oppure una parola chiave data all'unità (swift, venomous, frozen)
+        public string Duration;  // per mod: turn | targetNextTurn | nextTurn | permanent
     }
 
     public class CardDef
@@ -44,8 +44,15 @@ namespace Guilds.Core
         public string DeferredText;                     // testo della fonte non attivo in questo set
         public string TokenModel;                       // facoltativo: modello del token (relativo al tema)
         public CardDef Ability;                         // Guildmaster: abilità attivata, una volta per turno (N-07)
-        public List<string> Keywords = new List<string>(); // es. venomous (F1-65)
-        public bool IsAbility => Id != null && Id.EndsWith(":ability");
+        public List<string> Keywords = new List<string>(); // es. venomous (F1-65); sulle azioni anche i vincoli sul bersaglio (nonGm, nearGm…)
+        public int Move, Armor, Perilous;               // alleati: differenza dal movimento base, Armor X, Perilous X
+        public List<CardDef> Abilities = new List<CardDef>(); // alleati: abilità attivate, usabili ogni volta che si può pagarle
+        public bool Tap;                                // abilità: il costo comprende tappare l'unità
+        public List<EffectDef> Enters = new List<EffectDef>(), Destroyed = new List<EffectDef>(), Attacks = new List<EffectDef>(); // inneschi
+        public int Flashback;                           // risorse della gilda per rigiocarla dagli scarti (0 = no); poi esce dal gioco
+        public int MoreMax; public string MoreKind;     // bersagli oltre il primo: own | any | seer (una tua unità che vede il primo bersaglio)
+        public bool IsAbility => Id != null && Id.Contains(":ability");
+        public bool Is(string kind) => Effects.Any(e => e.Kind == kind);
         public string Key => Id + "@v" + Version;
     }
 
@@ -225,9 +232,9 @@ namespace Guilds.Core
             Ch("monsterLife", "Vita dei mostri", null,
                 ("persistente", "Persistente: i danni restano", null),
                 ("ripristinata", "Ripristinata: a inizio di ogni turno i mostri tornano a vita piena", null)),
-            Ch("monsterNext", "Quando un mostro è sconfitto", "Le fonti non lo definiscono.",
-                ("resta", "Resta sulla casella come ostacolo", null),
-                ("nuovo", "Al suo posto esce il prossimo mostro del mazzo; a mazzo finito resta l'ostacolo", null)),
+            Ch("monsterNext", "Quando un mostro è sconfitto", "Deciso il 28 nov 2026: i mostri si pescano man mano che vengono uccisi quelli sulla board e prendono il posto di quello ucciso.",
+                ("nuovo", "Al suo posto esce il prossimo mostro del mazzo; a mazzo finito resta l'ostacolo", null),
+                ("resta", "Resta sulla casella come ostacolo", null)),
             Num("monsterN_cura", "Mostro della cura (sconfitto: il Guildmaster di chi lo sconfigge si cura) — carte nel mazzo dei mostri", 4, 0, 10), Num("monsterHp_cura", "Mostro «cura»: punti vita", 4, 1, 20), Num("monsterAtk_cura", "Mostro «cura»: danno restituito a chi è a contatto", 1, 0, 10), Num("monsterGain_cura", "Mostro «cura»: beneficio = punti Salute curati al Guildmaster di chi lo sconfigge", 3, 0, 10),
             Num("monsterN_attacco", "Mostro dell'attacco (sconfitto: quel Guildmaster ottiene Attacco permanente) — carte nel mazzo dei mostri", 3, 0, 10), Num("monsterHp_attacco", "Mostro «attacco»: punti vita", 4, 1, 20), Num("monsterAtk_attacco", "Mostro «attacco»: danno restituito a chi è a contatto", 1, 0, 10), Num("monsterGain_attacco", "Mostro «attacco»: beneficio = Attacco permanente dato al Guildmaster di chi lo sconfigge", 1, 0, 10),
             Num("monsterN_pesca", "Mostro della pesca (sconfitto: quel giocatore pesca) — carte nel mazzo dei mostri", 3, 0, 10), Num("monsterHp_pesca", "Mostro «pesca»: punti vita", 4, 1, 20), Num("monsterAtk_pesca", "Mostro «pesca»: danno restituito a chi è a contatto", 1, 0, 10), Num("monsterGain_pesca", "Mostro «pesca»: beneficio = carte pescate da chi lo sconfigge", 1, 0, 10),
@@ -277,12 +284,19 @@ namespace Guilds.Core
         }
 
         /// <summary>Capacità del motore per la famiglia di preset: una carta è compatibile solo se tutte le sue richieste sono qui.</summary>
-        public static HashSet<string> Capabilities(Preset p) => new HashSet<string> {
-            p.C("units") == "alleati" ? "type.Ally" : "type.Guildmaster", "keyword.swift",
-            "type.Guildmaster", "type.Resource", "type.Action", "type.Instant", "type.Item",
-            "effect.damage", "effect.heal", "effect.mod", "effect.root", "effect.reposition", "effect.damageCross", "effect.healOwn", "ability.activated", "keyword.venomous",
-            "stat.attack", "stat.health", "stat.move", "duration.turn", "duration.targetNextTurn", "duration.permanent",
-            "target.none", "target.self", "target.own", "target.enemy", "target.any", "cost.resources", "range.melee", "range.ranged" };
+        public static HashSet<string> Capabilities(Preset p) => new HashSet<string>(Caps) { p.C("units") == "alleati" ? "type.Ally" : "type.Guildmaster" };
+        static readonly string[] Caps = (
+            "type.Guildmaster type.Resource type.Action type.Instant type.Item ability.activated cost.resources range.melee range.ranged "
+            + "target.none target.self target.own target.enemy target.any "
+            + "stat.attack stat.health stat.move stat.armor stat.swift stat.venomous stat.frozen duration.turn duration.targetNextTurn duration.nextTurn duration.permanent "
+            + "keyword.swift keyword.venomous keyword.flying keyword.taunt keyword.stealth keyword.unique keyword.reposition keyword.dual keyword.token "
+            + "keyword.exiler keyword.guardian keyword.thief keyword.mugger keyword.nearFriend keyword.ambush keyword.crippler effect.damageLos "
+            + "keyword.champion keyword.nonGm keyword.nearGm keyword.notEnemyGm keyword.seenByAlly keyword.first "
+            + "effect.damage effect.heal effect.mod effect.root effect.reposition effect.damageCross effect.healOwn "
+            + "effect.modMore effect.double effect.unexhaust effect.destroy effect.bounce effect.draw effect.discard effect.resourceNext effect.damageSquare effect.healSquare "
+            + "effect.damageLine effect.dash effect.pickDiscard effect.reanimate effect.drawX effect.volley effect.push effect.doublePool effect.bounceCells effect.swap "
+            + "effect.extraTurn effect.counter effect.peek effect.tuck effect.bounceAround effect.addResource "
+            + "effect.damageAdjacent effect.healAdjacent effect.healLos effect.damageOwnGm effect.discardRandom effect.token").Split(' ');
     }
 
     /// <summary>Richieste e testo di una carta, ricavati dai dati eseguibili: il testo mostrato non può divergere dalla logica.</summary>
@@ -293,21 +307,32 @@ namespace Guilds.Core
             var r = new List<string> { "type." + c.Type, "target." + c.Target };
             if (c.CostColored + c.CostGeneric > 0) r.Add("cost.resources");
             if (c.Type == CardType.Guildmaster || c.Type == CardType.Ally) r.Add("range." + c.Range);
-            foreach (var e in c.Effects)
+            foreach (var e in c.Effects.Concat(c.Enters).Concat(c.Destroyed).Concat(c.Attacks))
             {
                 r.Add("effect." + e.Kind);
-                if (e.Kind == "mod") { r.Add("stat." + e.Stat); r.Add("duration." + e.Duration); }
+                if (e.Kind == "mod" || e.Kind == "modMore") { r.Add("stat." + e.Stat); r.Add("duration." + e.Duration); }
             }
             foreach (var k in c.Keywords) r.Add("keyword." + k);
-            if (c.Ability != null) { r.Add("ability.activated"); r.AddRange(Requirements(c.Ability).Where(x => x.StartsWith("effect.") || x.StartsWith("stat.") || x.StartsWith("duration."))); }
+            foreach (var a in AllAbilities(c)) { r.Add("ability.activated"); r.AddRange(Requirements(a).Where(x => x.StartsWith("effect.") || x.StartsWith("stat.") || x.StartsWith("duration."))); }
             return r.Distinct().ToList();
         }
 
+        public static IEnumerable<CardDef> AllAbilities(CardDef c) => (c.Ability != null ? new[] { c.Ability } : new CardDef[0]).Concat(c.Abilities);
+
         public static List<string> Missing(CardDef c, Preset p) { var caps = PresetSchema.Capabilities(p); return Requirements(c).Where(x => !caps.Contains(x)).ToList(); }
 
-        static string StatName(string s) => s == "attack" ? "Attacco" : s == "health" ? "Salute" : "Movimento";
-        static string TargetText(string t) => t == "self" ? "il tuo Guildmaster" : t == "own" ? "una tua unità in linea di vista"
-            : t == "enemy" ? "un'unità nemica in linea di vista" : t == "any" ? "un'unità in linea di vista" : "";
+        static string StatName(string s) => s == "attack" ? "Attacco" : s == "health" ? "Salute" : s == "armor" ? "Armor" : "Movimento";
+        static string TargetText(CardDef c)
+        {
+            string t = c.Target; var k = c.Keywords;
+            if (t == "self") return c.IsAbility && !c.Id.EndsWith(":ability") ? "questa unità" : "il tuo Guildmaster"; // le abilità degli alleati finiscono per :abilityN
+            if (t == "none") return "";
+            return (t == "own" ? "una tua unità" : t == "enemy" ? "un'unità nemica" : "un'unità") + (k.Contains("nonGm") ? " non Guildmaster" : "")
+                + (k.Contains("nearGm") ? " adiacente al tuo Guildmaster" : k.Contains("seenByAlly") ? " in linea di vista di un'altra tua unità" : " in linea di vista")
+                + (k.Contains("notEnemyGm") ? " (non il Guildmaster avversario)" : "");
+        }
+        /// <summary>Costo di un'abilità di un alleato: tap e/o risorse.</summary>
+        public static string AbilityCost(CardDef a, Preset p) => !a.Tap ? Cost(a, p) : a.CostColored + a.CostGeneric > 0 ? "tap + " + Cost(a, p) : "tap";
 
         public static string Text(CardDef c)
         {
@@ -315,36 +340,107 @@ namespace Guilds.Core
             {
                 case CardType.Guildmaster:
                     return Profile(c)
-                        + (c.Keywords.Contains("venomous") ? " Venomous: quando infligge danni a un'unità le mette un segnalino veleno; un'unità avvelenata subisce 1 danno all'inizio del turno del suo proprietario." : "")
                         + (c.Ability != null ? $"\nAbilità, una volta per turno, anche in risposta (costo: 1 risorsa {Names.Guild(c.Guild)}): " + Effects(c.Ability) : "");
-                case CardType.Ally: return "Alleato: evocalo su una casella libera. " + Profile(c);
+                case CardType.Ally:
+                    return (c.Keywords.Contains("token") ? "Token: non sta nei mazzi, non conta per il limite di miniature ed è sacrificato a fine turno. " : "Alleato: evocalo su una casella libera. ") + Profile(c)
+                        + string.Concat(new[] { ("ENTRA", c.Enters), ("DISTRUTTA", c.Destroyed), ("ATTACCA", c.Attacks) }.Where(x => x.Item2.Count > 0).Select(x => $"\n{x.Item1}: " + string.Join(" ", x.Item2.Select(Trigger))))
+                        + string.Concat(c.Abilities.Select(a => $"\nAbilità ({AbilityCost(a, null)}): " + Effects(a)));
                 case CardType.Resource: return $"Resta in gioco. All'inizio del tuo turno produce 1 risorsa {Names.Guild(c.Guild)}.";
             }
-            return (c.Type == CardType.Instant && !c.IsAbility ? "Istantanea. " : c.Type == CardType.Item ? "Oggetto: assegnalo al tuo Guildmaster. " : "") + Effects(c);
+            return (c.Type == CardType.Instant && !c.IsAbility ? "Istantanea. " : c.Type == CardType.Item ? (c.Target == "none" ? "Oggetto: assegnalo al tuo Guildmaster. " : "Oggetto: assegnalo a una tua unità. ") : "")
+                + (c.Keywords.Contains("first") ? "Solo come prima azione che giochi nel turno. " : "") + Effects(c)
+                + (c.Flashback > 0 ? $" Flashback: puoi rigiocarla dagli scarti pagando {c.Flashback} risorse della gilda {Names.Guild(c.Guild)}; poi esce dal gioco." : "");
         }
 
         static string Profile(CardDef c) =>
             (c.Range == "ranged" ? "A distanza" : "Corpo a corpo") + $". Attacco {c.Attack}, Salute {c.Health}."
-            + (c.AltAttack > 0 ? $" Secondo profilo, solo con la variante «doppio profilo»: {(c.Range == "ranged" ? "in mischia" : "a distanza")} Attacco {c.AltAttack}." : "")
+            + (c.Keywords.Contains("dual") ? " Attacca sia in mischia sia a distanza." : c.AltAttack > 0 ? $" Secondo profilo, solo con la variante «doppio profilo»: {(c.Range == "ranged" ? "in mischia" : "a distanza")} Attacco {c.AltAttack}." : "")
             + (c.Keywords.Contains("swift") ? " Swift: può agire nel turno in cui entra." : "")
-            + (c.Role != null ? $" Con i ruoli degli scacchi muove come: {Names.Role(c.Role)}." : "");
+            + (c.Role != null ? $" Con i ruoli degli scacchi muove come: {Names.Role(c.Role)}." : "")
+            + (c.Move != 0 ? $" Movimento {c.Move:+#;-#}." : "") + (c.Armor > 0 ? $" Armor {c.Armor}: ogni danno che subisce è ridotto di {c.Armor}." : "")
+            + (c.Perilous > 0 ? $" Perilous {c.Perilous}: quando attacca o difende infligge {c.Perilous} danni prima dello scambio." : "")
+            + string.Concat(KeywordText.Where(k => c.Keywords.Contains(k.Key)).Select(k => " " + k.Value));
+
+        static readonly Dictionary<string, string> KeywordText = new Dictionary<string, string>
+        {
+            ["unique"] = "Unique: una sola in campo.",
+            ["flying"] = "Flying: attraversa muri, alture e unità e può fermarsi sui muri; la possono attaccare solo le unità con Flying o a distanza (chi è in mischia le restituisce i danni se è lei ad attaccarlo da vicino).",
+            ["taunt"] = "Taunt: se chi attacca la vede, le unità senza Taunt adiacenti a lei non possono essere attaccate.",
+            ["stealth"] = "Stealth: entra con un segnalino; il primo attacco contro di lei toglie il segnalino e non fa danni.",
+            ["reposition"] = "Reposition: la prima volta che infligge danni in un turno si stappa.",
+            ["exiler"] = "Quando infligge danni in mischia a un'unità non Guildmaster, la rimuove dal gioco.",
+            ["guardian"] = "Subisce al loro posto i danni destinati alle tue unità adiacenti.",
+            ["thief"] = "Quando entra in una casella adiacente al Guildmaster avversario puoi scegliere di non attaccare: se lo fai, aggiungi 1 risorsa del colore dell'avversario.",
+            ["mugger"] = "Quando attacca il Guildmaster avversario, l'avversario scarta una carta a caso.",
+            ["nearFriend"] = "Puoi evocarla anche su una casella adiacente a una tua unità.",
+            ["ambush"] = "Puoi evocarla accanto a un'unità nemica non Guildmaster e non gialla: quell'unità è distrutta (se sono più d'una, scegli tu).",
+            ["crippler"] = "Quando infligge danni a un'unità, quella ottiene Movimento -2 fino alla fine del prossimo turno del suo proprietario.",
+            ["venomous"] = "Venomous: quando infligge danni a un'unità le mette un segnalino veleno; un'unità avvelenata subisce 1 danno all'inizio del turno del suo proprietario.",
+        };
+
+        static string Trigger(EffectDef e)
+        {
+            switch (e.Kind)
+            {
+                case "damageAdjacent": return $"infligge {e.Amount} danni a tutte le unità adiacenti.";
+                case "healAdjacent": return $"cura {e.Amount} a una tua unità adiacente, a tua scelta.";
+                case "healLos": return $"cura {e.Amount} a tutte le tue unità nella sua linea di vista.";
+                case "damageLos": return $"infligge {e.Amount} danno a tutte le unità nemiche nella sua linea di vista.";
+                case "damageOwnGm": return $"infligge {e.Amount} danni al tuo Guildmaster.";
+                case "discardRandom": return "l'avversario scarta una carta a caso.";
+                case "draw": return e.Amount == 1 ? "pesca una carta." : $"pesca {e.Amount} carte.";
+                case "resourceNext": return $"all'inizio del tuo prossimo turno aggiungi {e.Amount} risorsa.";
+                case "token": return "crea in una casella adiacente, a tua scelta, un token 2/1 in mischia con Swift e movimento 2; è sacrificato a fine turno.";
+            }
+            return e.Kind;
+        }
 
         static string Effects(CardDef c)
         {
             var parts = new List<string>();
-            string t = c.Type == CardType.Item ? "Il Guildmaster" : Cap(TargetText(c.Target));
+            string tt = TargetText(c), t = c.Type == CardType.Item ? (c.Target == "none" ? "Il Guildmaster" : "L'unità") : Cap(tt);
+            string deals = c.Keywords.Contains("champion") ? "Il tuo Guildmaster infligge" : "Infligge";
             foreach (var e in c.Effects)
                 switch (e.Kind)
                 {
-                    case "damage": parts.Add($"Infligge {e.Amount} danni a {TargetText(c.Target)}."); break;
-                    case "heal": parts.Add($"Cura {e.Amount} a {TargetText(c.Target)} (mai oltre la Salute massima)."); break;
+                    case "damage": parts.Add($"{deals} {e.Amount} danni a {tt}."); break;
+                    case "heal": parts.Add($"Cura {e.Amount} a {tt} (mai oltre la Salute massima)."); break;
                     case "root": parts.Add($"{t} non può muoversi fino alla fine del prossimo turno del suo proprietario."); break;
-                    case "reposition": parts.Add($"Sposta {TargetText(c.Target)} fino a {e.Amount} caselle."); break;
+                    case "reposition": parts.Add($"Sposta {tt} fino a {e.Amount} caselle."); break;
+                    case "double": parts.Add($"Raddoppia l'Attacco di {tt} fino a fine turno."); break;
+                    case "unexhaust": parts.Add(e.Stat == "gm" ? "Stappa il tuo Guildmaster: può muovere e attaccare di nuovo." : $"Stappa {tt}: può muovere e attaccare di nuovo."); break;
+                    case "destroy": parts.Add($"Distruggi {tt}."); break;
+                    case "bounce": parts.Add($"{Cap(tt)} torna in mano al suo proprietario."); break;
+                    case "draw": parts.Add($"Pesca {e.Amount} carte."); break;
+                    case "discard": parts.Add($"Poi scarta {e.Amount} carte."); break;
+                    case "resourceNext": parts.Add($"All'inizio del tuo prossimo turno aggiungi {e.Amount} risorse."); break;
+                    case "damageSquare": parts.Add($"Scegli una casella in linea di vista: {(deals.StartsWith("Il") ? "il tuo Guildmaster infligge" : "infligge")} {e.Amount} danni a tutte le unità nel quadrato 3×3 attorno." + (e.Stat == "stun" ? " Le unità danneggiate non si stappano nel loro prossimo turno." : "")); break;
+                    case "healSquare": parts.Add($"Scegli una casella in linea di vista: cura {e.Amount} a tutte le tue unità nel quadrato 3×3 attorno e le stappa."); break;
+                    case "damageLine": parts.Add($"Scegli una direzione ortogonale: infligge {e.Amount} danno a tutte le unità su quella riga, fino al primo muro."); break;
+                    case "dash": parts.Add($"Scegli una casella libera in linea retta: si sposta lì e infligge {e.Amount} danni a ogni unità nemica sul percorso (se non può muoversi fa solo i danni)."); break;
+                    case "pickDiscard": parts.Add("Guarda la mano dell'avversario e scegli una carta: l'avversario la scarta."); break;
+                    case "reanimate": parts.Add($"Scegli un'unità nei tuoi scarti: torna in campo sotto il tuo controllo con {e.Amount} danno permanente."); break;
+                    case "drawX": parts.Add($"Costo aggiuntivo: infliggi X danni al tuo Guildmaster. Pesca X+{e.Amount} carte."); break;
+                    case "volley": parts.Add($"Fino a 3 unità in linea di vista ricevono un segnalino veleno; quelle che ne avevano già subiscono {e.Amount} danni per ogni segnalino che avevano."); break;
+                    case "push": parts.Add($"Scegli una direzione: ogni unità nemica è spinta in quella direzione finché può, al massimo {e.Amount} caselle."); break;
+                    case "doublePool": parts.Add("Raddoppia le risorse non spese che hai già prodotto, colore per colore (prima tappa le carte risorsa col tasto T accanto a ognuna)."); break;
+                    case "bounceCells": parts.Add("Scegli due caselle adiacenti: le unità nemiche non Guildmaster che ci stanno tornano in mano ai proprietari."); break;
+                    case "swap": parts.Add($"Scegli due caselle in linea di vista entro {e.Amount} caselle dal tuo Guildmaster: le unità che ci stanno si scambiano di posto."); break;
+                    case "extraTurn": parts.Add($"Tappa tutte le tue risorse tranne {e.Amount}. Dopo questo turno ne giochi un altro."); break;
+                    case "counter": parts.Add("Neutralizza l'azione o l'unità che l'avversario sta giocando: va negli scarti senza effetto."); break;
+                    case "peek": parts.Add($"Guarda le prime {e.Amount} carte del tuo mazzo: una in mano, le altre in fondo al mazzo."); break;
+                    case "tuck": parts.Add("Poi metti una carta della tua mano in cima o in fondo al mazzo."); break;
+                    case "bounceAround": parts.Add("Questa unità e tutte le unità non Guildmaster adiacenti tornano in mano ai proprietari."); break;
+                    case "addResource": parts.Add($"Aggiungi {e.Amount} risorsa."); break;
+                    case "modMore":
+                        parts.Add(e.Stat == "venomous" ? "Una tua unità che vede il bersaglio ottiene Venomous fino alla fine del prossimo turno." : $"Anche una seconda tua unità in linea di vista ottiene {e.Amount:+#;-#} {StatName(e.Stat)} fino a fine turno."); break;
                     case "damageCross": parts.Add($"Scegli una casella in linea di vista: infligge {e.Amount} danni a tutte le unità in una Croce (quella casella e le 4 adiacenti in orizzontale e verticale)."); break;
                     case "healOwn": parts.Add($"Cura {e.Amount} a una tua unità in linea di vista (qui: il tuo Guildmaster)."); break;
                     case "mod":
-                        string d = e.Duration == "turn" ? " fino a fine turno" : e.Duration == "targetNextTurn" ? " fino alla fine del prossimo turno del suo proprietario" : "";
-                        parts.Add($"{t} ottiene {e.Amount:+#;-#} {StatName(e.Stat)}{d}."); break;
+                        string d = e.Duration == "turn" ? " fino a fine turno" : e.Duration == "targetNextTurn" ? " fino alla fine del prossimo turno del suo proprietario" : e.Duration == "nextTurn" ? " fino alla fine del prossimo turno" : "";
+                        parts.Add(e.Stat == "frozen" ? $"Assegnala a {tt}: non può attaccare né muoversi finché questa carta resta su di lei."
+                            : e.Stat == "swift" || e.Stat == "venomous" ? $"{t} ottiene {Cap(e.Stat)}{d}." : e.Stat == "armor" ? $"{t} ottiene Armor {e.Amount}{d}."
+                            : $"{t} ottiene {e.Amount:+#;-#} {StatName(e.Stat)}{d}."); break;
                 }
             return string.Join(" ", parts);
         }

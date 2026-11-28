@@ -1,0 +1,76 @@
+{
+ "id": "deck_yellow_nuove_alleati",
+ "name": "Mazzo giallo carte nuove (Rogues)",
+ "version": 1,
+ "guildmaster": "gm_dalia",
+ "cards": [
+  {
+   "card": "res_yellow",
+   "count": 10
+  },
+  {
+   "card": "y_fogswamps_runner",
+   "count": 1
+  },
+  {
+   "card": "y_deadly_roofdroppers",
+   "count": 1
+  },
+  {
+   "card": "y_rhaltar",
+   "count": 1
+  },
+  {
+   "card": "y_fogswamps_stalker",
+   "count": 1
+  },
+  {
+   "card": "y_masked_abomination",
+   "count": 1
+  },
+  {
+   "card": "y_thieflings_lead",
+   "count": 1
+  },
+  {
+   "card": "y_gutter_informant",
+   "count": 1
+  },
+  {
+   "card": "y_crippling_lurker",
+   "count": 1
+  },
+  {
+   "card": "y_pickpocketing",
+   "count": 1
+  },
+  {
+   "card": "y_invipoison",
+   "count": 1
+  },
+  {
+   "card": "y_unexpected_comeback",
+   "count": 1
+  },
+  {
+   "card": "y_steely_knife_backstab",
+   "count": 1
+  },
+  {
+   "card": "y_consuming_visions",
+   "count": 1
+  },
+  {
+   "card": "y_obnoxious_volley",
+   "count": 1
+  },
+  {
+   "card": "y_taint",
+   "count": 1
+  },
+  {
+   "card": "y_blinding_powder",
+   "count": 1
+  }
+ ]
+}

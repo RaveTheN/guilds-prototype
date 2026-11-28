@@ -949,7 +949,7 @@
    "dependsOn": [],
    "incompatibleWith": [],
    "analyzed": true,
-   "implementation": "parziale: solo la Croce dell'abilità di Fiaran, forma ipotizzata (H21)",
+   "implementation": "parziale: Croce (H21), quadrato 3×3 («Small Square», deciso il 28 nov 2026) e riga in una direzione, sulle carte che li usano",
    "presets": [
     "P01"
    ],
@@ -966,7 +966,7 @@
    "dependsOn": [],
    "incompatibleWith": [],
    "analyzed": true,
-   "implementation": "non implementato",
+   "implementation": "implementato per Merkham: riga in una delle 4 direzioni ortogonali dall'unità, fino al primo muro (non c'è un «davanti»)",
    "presets": [],
    "presetNote": "rinviata"
   },
@@ -1311,7 +1311,7 @@
    "dependsOn": null,
    "incompatibleWith": null,
    "analyzed": false,
-   "implementation": "non implementato",
+   "implementation": "implementato come valore delle carte (Armor X) e come effetto temporaneo, v0.15.0",
    "presets": [],
    "presetNote": ""
   },
@@ -1326,7 +1326,7 @@
    "dependsOn": null,
    "incompatibleWith": null,
    "analyzed": false,
-   "implementation": "non implementato",
+   "implementation": "implementato con la definizione del 28 nov 2026: sorvola muri, alture e unità, può fermarsi sui muri, la possono attaccare solo unità che volano o a distanza (non «qualsiasi numero di caselle»)",
    "presets": [],
    "presetNote": ""
   },
@@ -1341,7 +1341,7 @@
    "dependsOn": null,
    "incompatibleWith": null,
    "analyzed": false,
-   "implementation": "non implementato",
+   "implementation": "implementato col testo del foglio nuovo: la prima volta che infligge danni in un turno l'unità si stappa",
    "presets": [],
    "presetNote": ""
   },
@@ -1376,7 +1376,7 @@
    ],
    "incompatibleWith": [],
    "analyzed": true,
-   "implementation": "non implementato",
+   "implementation": "implementato per il combattimento automatico e l'Assalto (non per carte e abilità)",
    "presets": [],
    "presetNote": ""
   },
@@ -1391,7 +1391,7 @@
    "dependsOn": null,
    "incompatibleWith": null,
    "analyzed": false,
-   "implementation": "non implementato",
+   "implementation": "implementato: una sola copia in campo per giocatore, con la variante «stesso nome = nuova pedina»",
    "presets": [],
    "presetNote": ""
   },
@@ -1423,7 +1423,7 @@
    "dependsOn": null,
    "incompatibleWith": null,
    "analyzed": false,
-   "implementation": "non implementato",
+   "implementation": "implementato per il token di Zavi-Kher: non conta per il limite di miniature, sparisce a fine turno e non va negli scarti",
    "presets": [],
    "presetNote": ""
   },

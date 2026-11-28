@@ -59,20 +59,36 @@ namespace Guilds.Unity
             if (string.IsNullOrEmpty(relative)) return null;
             if (meshes.TryGetValue(relative, out var m)) return m;
             var f = Path.Combine(themeDir, relative);
+            if (!File.Exists(f)) f = Path.Combine(dataRoot, "themes", "semplice", relative); // token e pezzi degli scacchi stanno nel tema semplice e valgono per tutti
             if (File.Exists(f))
             {
-                var v = new List<Vector3>(); var tri = new List<int>();
+                var v = new List<Vector3>(); var tri = new List<int>(); var parts = new List<(string Name, List<int> Tri)> { ("base", tri) };
                 foreach (var line in File.ReadLines(f))
                 {
                     var p = line.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
                     if (p.Length >= 4 && p[0] == "v") v.Add(new Vector3(F(p[1]), F(p[2]), F(p[3])));
+                    else if (p.Length >= 2 && p[0] == "usemtl") { tri = new List<int>(); parts.Add((p[1], tri)); } // parte con un colore suo
                     else if (p.Length >= 4 && p[0] == "f")
                         for (int i = 2; i + 1 < p.Length; i++) { tri.Add(I(p[1])); tri.Add(I(p[i])); tri.Add(I(p[i + 1])); }
                 }
                 m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, name = relative };
-                m.SetVertices(v); m.SetTriangles(tri, 0); m.RecalculateNormals(); m.RecalculateBounds();
+                parts.RemoveAll(x => x.Tri.Count == 0);
+                m.SetVertices(v); m.subMeshCount = parts.Count;
+                for (int i = 0; i < parts.Count; i++) m.SetTriangles(parts[i].Tri, i);
+                m.RecalculateNormals(); m.RecalculateBounds(); meshParts[m] = parts.Select(x => x.Name).ToArray();
             }
             return meshes[relative] = m;
+        }
+        readonly Dictionary<Mesh, string[]> meshParts = new Dictionary<Mesh, string[]>();
+        public bool IsModel(Mesh m) => m != null && meshParts.ContainsKey(m);
+        /// <summary>Un materiale per parte del modello: «#rrggbb» è un colore fisso, il resto prende il colore dato (casella, gilda, giocatore).</summary>
+        public Material[] Mats(Mesh m, Color baseCol) => meshParts[m].Select(n => Mat(n.StartsWith("#") ? Hex(n, baseCol) : baseCol)).ToArray();
+        /// <summary>Modelli del tema per una chiave: «chiave», «chiave#2», «chiave#3»… sono varianti fra cui il gioco sceglie.</summary>
+        public List<string> Variants(string key)
+        {
+            var l = new List<string>(); if (Theme.Models.TryGetValue(key, out var s)) l.Add(s);
+            for (int k = 2; Theme.Models.TryGetValue(key + "#" + k, out s); k++) l.Add(s);
+            return l;
         }
         static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
         static int I(string s) => int.Parse(s.Split('/')[0]) - 1;
@@ -106,6 +122,22 @@ namespace Guilds.Unity
             return go;
         }
 
+        Mesh Variant(string key, int pick) { var l = a.Variants(key); return l.Count == 0 ? null : a.Model(l[pick % l.Count]); }
+        GameObject Obj(string name, Mesh m, Vector3 pos, Color baseCol, float rotY = 0, float scale = 1)
+        {
+            var go = new GameObject(name); go.transform.SetParent(Root.transform, false);
+            go.transform.localPosition = pos; go.transform.localRotation = Quaternion.Euler(0, rotY, 0); go.transform.localScale = Vector3.one * scale;
+            go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterials = a.Mats(m, baseCol);
+            return go;
+        }
+        /// <summary>Il lato del tavolo di un giocatore: verso la sua Torre. dir punta fuori dalla board, axis corre lungo il bordo.</summary>
+        (Vector3 Dir, Vector3 Axis, float Half, float Wide) Side(int p)
+        {
+            var t = b.Tower(p); var v = t != null ? World(t.Value, 0) : Vector3.zero;
+            var dir = Mathf.Abs(v.x) > Mathf.Abs(v.z) ? new Vector3(Mathf.Sign(v.x), 0, 0) : new Vector3(0, 0, v.z != 0 ? Mathf.Sign(v.z) : p == 0 ? -1 : 1);
+            return (dir, new Vector3(dir.z, 0, dir.x), (dir.x != 0 ? b.W : b.H) / 2f, (dir.x != 0 ? b.H : b.W) / 2f);
+        }
+
         public void Build(Board board, Assets assets)
         {
             b = board; a = assets;
@@ -115,10 +147,42 @@ namespace Guilds.Unity
                 var col = code == "." && (c.X + c.Y) % 2 == 0 ? a.CellColor("alt") : a.CellColor(code == "M" ? "H" : code);
                 var tile = Prim(PrimitiveType.Cube, "cell:" + c.Name, World(c, h / 2), new Vector3(0.96f, h, 0.96f), col, true);
                 // un tema può sostituire la geometria di un tipo di casella con un modello: "models": { "W": "models/muro.obj" }
-                var model = a.Theme.Models.TryGetValue(code, out var rel) ? a.Model(rel) : null;
-                if (model != null) { tile.GetComponent<MeshFilter>().sharedMesh = model; tile.transform.localPosition = World(c, 0); tile.transform.localScale = Vector3.one; }
-                if (code == "T1" || code == "T2") Prim(PrimitiveType.Cylinder, "tower", World(c, h + 0.6f), new Vector3(0.7f, 0.6f, 0.7f), a.CellColor(code));
-                if (code == "M") Prim(PrimitiveType.Sphere, "monster", World(c, h + 0.3f), Vector3.one * 0.6f, a.CellColor("M"));
+                // più varianti («W», «W#2»…) e un quarto di giro diverso per casella: la board non risulta ripetuta né simmetrica
+                var model = Variant(code, c.X * 7 + c.Y * 13);
+                if (model != null)
+                {
+                    tile.GetComponent<MeshFilter>().sharedMesh = model; tile.GetComponent<Renderer>().sharedMaterials = a.Mats(model, col);
+                    tile.transform.localPosition = World(c, 0); tile.transform.localScale = Vector3.one;
+                    tile.transform.localRotation = Quaternion.Euler(0, (c.X * 3 + c.Y * 5) % 4 * 90, 0);
+                    var box = tile.GetComponent<BoxCollider>(); box.center = new Vector3(0, h / 2, 0); box.size = new Vector3(0.96f, h, 0.96f); // il clic segue l'altezza vera
+                }
+                if (code == "T1" || code == "T2")
+                {
+                    var tm = Variant("tower", 0);
+                    if (tm != null) Obj("tower", tm, World(c, h), a.CellColor(code)); else Prim(PrimitiveType.Cylinder, "tower", World(c, h + 0.6f), new Vector3(0.7f, 0.6f, 0.7f), a.CellColor(code));
+                }
+                if (code == "M")
+                {
+                    var mm = Variant("monster", 0);
+                    if (mm != null) Obj("monster", mm, World(c, h), a.CellColor("M"), (c.X * 5 + c.Y * 3) * 47); else Prim(PrimitiveType.Sphere, "monster", World(c, h + 0.3f), Vector3.one * 0.6f, a.CellColor("M"));
+                }
+            }
+            var ground = Variant("ground", 0);
+            if (ground != null) Obj("ground", ground, new Vector3(0, -0.01f, 0), Color.gray).transform.localScale = new Vector3(Extent * 1.15f, 1, Extent * 1.15f);
+            var decor = a.Variants("decor");
+            if (decor.Count > 0)
+            {   // decorazioni sparse attorno alla board, mai sul lato dove stanno le carte; stesso risultato a ogni partita sulla stessa mappa
+                var rnd = new System.Random(b.W * 31 + b.H);
+                for (int i = 0, placed = 0; i < 300 && placed < 14; i++)
+                {
+                    var p = new Vector3(((float)rnd.NextDouble() * 2 - 1) * (b.W / 2f + 3.4f), 0, ((float)rnd.NextDouble() * 2 - 1) * (b.H / 2f + 3.4f));
+                    float rot = (float)rnd.NextDouble() * 360, sc = 0.8f + (float)rnd.NextDouble() * 0.7f; int which = rnd.Next(decor.Count);
+                    if (Mathf.Abs(p.x) < b.W / 2f + 0.8f && Mathf.Abs(p.z) < b.H / 2f + 0.8f) continue;
+                    bool cards = false;
+                    for (int pl = 0; pl < 2; pl++) { var s = Side(pl); cards |= Vector3.Dot(p, s.Dir) > s.Half && Mathf.Abs(Vector3.Dot(p, s.Axis)) < s.Wide + 1.8f; }
+                    if (cards) continue;
+                    Obj("decor", a.Model(decor[which]), p, a.GuildColor(Guild.Yellow), rot, sc); placed++;
+                }
             }
             Physics.SyncTransforms();
         }
@@ -127,7 +191,11 @@ namespace Guilds.Unity
         {
             var t = b.Tower(player); if (t == null) return;
             foreach (Transform ch in Root.transform)
-                if (ch.name == "tower" && Vector3.Distance(ch.localPosition, World(t.Value, ch.localPosition.y)) < 0.01f) ch.GetComponent<Renderer>().sharedMaterial = Assets.Mat(col);
+                if (ch.name == "tower" && Vector3.Distance(ch.localPosition, World(t.Value, ch.localPosition.y)) < 0.01f)
+                {
+                    var mesh = ch.GetComponent<MeshFilter>().sharedMesh; var rend = ch.GetComponent<Renderer>();
+                    if (a.IsModel(mesh)) rend.sharedMaterials = a.Mats(mesh, col); else rend.sharedMaterial = Assets.Mat(col);
+                }
         }
 
         /// <summary>Allinea i token allo stato della partita. Token: modello della carta se esiste, altrimenti segnalino generico.</summary>
@@ -140,20 +208,18 @@ namespace Guilds.Unity
                     if (tokens.TryGetValue(u.Id, out var gone)) { Kill(gone); tokens.Remove(u.Id); }
                     continue;
                 }
+                // con le regole degli scacchi la pedina di un alleato è il suo pezzo; se il pezzo cambia, la pedina si rifà
+                string want = PieceOf(g, u) ?? g.Def(u).TokenModel ?? "";
+                if (tokens.TryGetValue(u.Id, out var old) && old.name != "token:" + u.CardId + ":" + want) { Kill(old); tokens.Remove(u.Id); }
                 if (!tokens.TryGetValue(u.Id, out var t))
                 {
                     var def = g.Def(u); var col = a.GuildColor(def.Guild);
-                    t = new GameObject("token:" + def.Name); t.transform.SetParent(Root.transform, false);
+                    t = new GameObject("token:" + u.CardId + ":" + want); t.transform.SetParent(Root.transform, false);
                     var disc = Prim(PrimitiveType.Cylinder, "base", new Vector3(0, 0.03f, 0), new Vector3(0.8f, 0.03f, 0.8f), col);
                     disc.transform.SetParent(t.transform, false);
-                    var mesh = a.Model(def.TokenModel);
+                    var mesh = a.Model(want) ?? Variant("token", 0);
                     GameObject body;
-                    if (mesh != null)
-                    {
-                        body = new GameObject("model"); body.AddComponent<MeshFilter>().sharedMesh = mesh;
-                        body.AddComponent<MeshRenderer>().sharedMaterial = Assets.Mat(Color.Lerp(col, Color.white, 0.35f));
-                        body.transform.localPosition = new Vector3(0, 0.06f, 0);
-                    }
+                    if (mesh != null) body = Obj("model", mesh, new Vector3(0, 0.06f, 0), Color.Lerp(col, Color.white, 0.35f));
                     else body = Prim(PrimitiveType.Capsule, "generic", new Vector3(0, 0.5f, 0), new Vector3(0.45f, 0.45f, 0.45f), Color.Lerp(col, Color.white, 0.35f));
                     body.transform.SetParent(t.transform, false);
                     tokens[u.Id] = t;
@@ -173,15 +239,15 @@ namespace Guilds.Unity
             foreach (var o in table) Kill(o); table.Clear(); TableLabels.Clear();
             for (int p = 0; p < 2; p++)
             {
-                var t = b.Tower(p); var v = t != null ? World(t.Value, 0) : Vector3.zero;
-                var dir = Mathf.Abs(v.x) > Mathf.Abs(v.z) ? new Vector3(Mathf.Sign(v.x), 0, 0) : new Vector3(0, 0, v.z != 0 ? Mathf.Sign(v.z) : p == 0 ? -1 : 1);
-                var axis = new Vector3(dir.z, 0, dir.x); float half = (dir.x != 0 ? b.W : b.H) / 2f;
+                var side = Side(p); var dir = side.Dir; var axis = side.Axis; float half = side.Half; int pl = p;
                 var rows = new[]
                 {
-                    g.Players[p].Resources.Select((r, i) => (Id: r.CardId, r.Tapped, Name: "res:" + p + ":" + i)).ToList(),
-                    g.Gm(p).Items.Select((id, i) => (Id: id, Tapped: false, Name: "item:" + p + ":" + i)).ToList(),
+                    g.Players[p].Resources.Select(r => (Id: r.CardId, r.Tapped, Piece: (string)null)).ToList(),
+                    g.Gm(p).Items.Select(id => (Id: id, Tapped: false, Piece: (string)null)).ToList(),
+                    // la carta di un alleato in gioco resta sul tavolo; col pezzo degli scacchi sopra, lo stesso che fa da pedina
+                    g.Units.Where(u => u.Id >= 2 && u.Owner == pl && u.Placed).Select(u => (Id: u.CardId, u.Tapped, Piece: PieceOf(g, u))).ToList(),
                 };
-                for (int row = 0; row < 2; row++)
+                for (int row = 0; row < 3; row++)
                     for (int i = 0; i < rows[row].Count; i++)
                     {
                         var c = rows[row][i]; var def = g.Def(c.Id); var col = Color.Lerp(a.GuildColor(def.Guild), Color.black, c.Tapped ? 0.6f : 0.15f);
@@ -199,13 +265,18 @@ namespace Guilds.Unity
                             face.transform.localPosition = new Vector3(0, 0.6f, 0.08f); face.transform.localRotation = Quaternion.Euler(90, 0, 0); face.transform.localScale = new Vector3(0.8f, 0.6f, 1);
                         }
                         table.Add(slab);
-                        TableLabels.Add((pos + Vector3.up * 0.05f, def.Name.Replace(" (test)", "").Split(' ')[0] + (c.Tapped ? " (tap)" : "")));
+                        var pm = c.Piece != null ? a.Model(c.Piece) : null;
+                        if (pm != null) table.Add(Obj("piece", pm, pos + Vector3.up * 0.02f + axis * 0.16f, Color.Lerp(a.GuildColor(def.Guild), Color.white, 0.35f), 0, 0.45f));
+                        TableLabels.Add((pos + Vector3.up * 0.05f, def.Name.Replace(" (test)", "").Split(' ')[0] + (c.Piece != null ? " · " + Names.Role(System.IO.Path.GetFileNameWithoutExtension(c.Piece)) : "") + (c.Tapped ? " (tap)" : "")));
                     }
             }
             Physics.SyncTransforms();
         }
         /// <summary>ID della carta 3D sotto il puntatore, o null.</summary>
         public string PickCard(Ray ray) => Physics.Raycast(ray, out var hit, 500f) && hit.collider.name.StartsWith("card:") ? hit.collider.name.Substring(5) : null;
+
+        /// <summary>File del pezzo degli scacchi di un alleato, se le regole degli scacchi sono attive; altrimenti null.</summary>
+        static string PieceOf(Game g, Unit u) => u.Id >= 2 && g.Preset.C("moveStyle") != "passi" ? "models/pieces/" + g.RoleOf(u) + ".obj" : null;
 
         public void ClearMarks() { foreach (var m in marks) Kill(m); marks.Clear(); }
 

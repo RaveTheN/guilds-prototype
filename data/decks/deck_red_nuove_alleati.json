@@ -1,0 +1,76 @@
+{
+ "id": "deck_red_nuove_alleati",
+ "name": "Mazzo rosso carte nuove (Artificers)",
+ "version": 1,
+ "guildmaster": "gm_fiaran",
+ "cards": [
+  {
+   "card": "res_red",
+   "count": 10
+  },
+  {
+   "card": "r_excitable_quickstepper",
+   "count": 1
+  },
+  {
+   "card": "r_foundry_quickstepper",
+   "count": 1
+  },
+  {
+   "card": "r_merkham",
+   "count": 1
+  },
+  {
+   "card": "r_zavi_kher",
+   "count": 1
+  },
+  {
+   "card": "r_jittery_coppersmith",
+   "count": 1
+  },
+  {
+   "card": "r_foundry_grenadier",
+   "count": 1
+  },
+  {
+   "card": "r_slagplate_brute",
+   "count": 1
+  },
+  {
+   "card": "r_scrap_scavenger",
+   "count": 1
+  },
+  {
+   "card": "r_pocket_bomb",
+   "count": 1
+  },
+  {
+   "card": "r_determined_charge",
+   "count": 1
+  },
+  {
+   "card": "r_wounding_explosion",
+   "count": 1
+  },
+  {
+   "card": "r_rage",
+   "count": 1
+  },
+  {
+   "card": "r_motivational_effort",
+   "count": 1
+  },
+  {
+   "card": "r_scraps_trickfire",
+   "count": 1
+  },
+  {
+   "card": "r_emergency_plating",
+   "count": 1
+  },
+  {
+   "card": "r_overdrive",
+   "count": 1
+  }
+ ]
+}

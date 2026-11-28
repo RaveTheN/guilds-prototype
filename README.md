@@ -58,11 +58,13 @@ dotnet test tests
 
 - **Preset e regole**: nella schermata di configurazione clicca direttamente la regola da cambiare. Se il preset è di base viene creata da sola una copia tua (`data/presets/user/`). La scheda «Tutte le regole» elenca quelle attive, quelle spente ma attivabili (con il parametro da cambiare) e quelle non disponibili in questa versione, col motivo.
 - **Mappe**: `data/maps/*.json`. In configurazione, **Ritocca → variante** crea `mappa_…_vN.json` senza toccare l'originale. Riconversione dall'Excel: `python tools/convert_maps.py`.
-- **Mazzi tuoi**: scheda «Editor di mazzi» nella schermata di configurazione; parte da una copia di un mazzo esistente e salva in `data/decks/user/`.
-- **Carte e mazzi di base**: modifica `tools/gen_content.py`, poi `python tools/gen_content.py`. Per una nuova versione di una carta aggiungi una voce con lo stesso `id` e `version` più alta: ogni preset usa la versione più recente compatibile.
+- **Mazzi tuoi**: pulsante «PAGINA DEI MAZZI» nella schermata di configurazione: mazzo nuovo vuoto per ogni Guildmaster, copia e modifica di qualsiasi mazzo, modifica ed eliminazione dei tuoi, riempimento automatico fino al minimo del preset. Salva in `data/decks/user/`; i mazzi salvati si scelgono coi pulsanti G1 e G2.
+- **Mazzi da 60 e mano da 7**: nel preset porta «Mano iniziale» a 7 e «Carte minime nel mazzo» a 60, poi accendi «Mazzi ottimizzati per il preset» oppure costruisci i mazzi nella pagina dei mazzi.
+- **Carte e mazzi di base**: modifica `tools/gen_content.py`, poi `python tools/gen_content.py`. Le carte del foglio `Cards - new version.xlsx` stanno nello stesso script (sezione `NEW28`) e nei mazzi `deck_<gilda>_nuove_alleati`, da usare coi preset con gli alleati. Per una nuova versione di una carta aggiungi una voce con lo stesso `id` e `version` più alta: ogni preset usa la versione più recente compatibile.
 - **Illustrazioni**: copia `data/art/cards/<id carta>.png` (o `.jpg`), `data/art/symbols/<red_bomb|blue_flame|green_bow|yellow_boot|yellow_dagger>.png`, `data/art/cardback.png`. Se un file manca compare un segnaposto.
 - **Temi visivi**: copia `data/themes/semplice` in `data/themes/<nome>`, cambia `theme.json` (colori, altezze, `"models": {"W": "models/muro.obj"}` per sostituire la geometria di un tipo di casella) e i file OBJ. Il tema compare da solo fra quelli selezionabili.
 - **Token dei Guildmaster**: campo `tokenModel` della carta, relativo alla cartella del tema; se il file manca si usa il segnalino generico. Riconversione dagli STL: `python tools/convert_stl.py`.
+- **Tema «fantasy» e pezzi degli scacchi**: i modelli si rigenerano con `Blender/blender.exe -b -P tools/blender/build_theme.py` (forme e colori sono nello script). Nel `theme.json` le chiavi `W`, `W#2`, `W#3`… sono varianti dello stesso tipo di casella; `tower`, `monster`, `token`, `ground`, `decor` sono gli altri oggetti.
 - **Tabella delle feature**: stato in `data/features/impl_status.json`, poi `python tools/build_feature_registry.py`.
 
 ## Versioni milestone

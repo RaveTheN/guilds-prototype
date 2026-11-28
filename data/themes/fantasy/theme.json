@@ -1,0 +1,55 @@
+{
+ "name": "fantasy",
+ "description": "Medieval fantasy: pietra, muschio e legno, forme volutamente irregolari. Modelli generati da tools/blender/build_theme.py.",
+ "colors": {
+  ".": "#93a166",
+  "alt": "#84935b",
+  "W": "#7b776e",
+  "H": "#9c7d57",
+  "J": "#55803f",
+  "M": "#75598c",
+  "T1": "#a9a08c",
+  "T2": "#a9a08c"
+ },
+ "heights": {
+  ".": 0.1,
+  "W": 0.9,
+  "H": 0.3,
+  "J": 0.1,
+  "M": 0.3,
+  "T1": 0.1,
+  "T2": 0.1
+ },
+ "guildColors": {
+  "Red": "#D0262B",
+  "Blue": "#2F6FD6",
+  "Green": "#2E9A45",
+  "Yellow": "#E0B020"
+ },
+ "models": {
+  ".": "models/floor_1.obj",
+  ".#2": "models/floor_2.obj",
+  ".#3": "models/floor_3.obj",
+  ".#4": "models/floor_4.obj",
+  "W": "models/wall_1.obj",
+  "W#2": "models/wall_2.obj",
+  "W#3": "models/wall_3.obj",
+  "H": "models/high_1.obj",
+  "H#2": "models/high_2.obj",
+  "H#3": "models/high_3.obj",
+  "J": "models/jungle_1.obj",
+  "J#2": "models/jungle_2.obj",
+  "M": "models/lair.obj",
+  "T1": "models/tower_base.obj",
+  "T2": "models/tower_base.obj",
+  "tower": "models/tower.obj",
+  "monster": "models/monster.obj",
+  "token": "models/token.obj",
+  "ground": "models/ground.obj",
+  "decor": "models/decor_pine.obj",
+  "decor#2": "models/decor_oak.obj",
+  "decor#3": "models/decor_rocks.obj",
+  "decor#4": "models/decor_pillar.obj",
+  "decor#5": "models/decor_brazier.obj"
+ }
+}

@@ -26,7 +26,7 @@ namespace Guilds.Core
 
     public class Repo
     {
-        public const string PrototypeVersion = "0.13.0 (M4+)";
+        public const string PrototypeVersion = "0.15.0 (M5)";
         public string Root;
         public Dictionary<string, List<CardDef>> CardVersions = new Dictionary<string, List<CardDef>>();
         public List<DeckDef> Decks = new List<DeckDef>();
@@ -46,6 +46,11 @@ namespace Guilds.Core
                     {   // l'abilità è descritta come una carta istantanea senza mano: stessi effetti, stessa validazione
                         c.Ability.Id = c.Id + ":ability"; c.Ability.Version = c.Version; c.Ability.Guild = c.Guild; c.Ability.Type = CardType.Instant;
                         c.Ability.Name = c.Ability.Name ?? "Abilità di " + c.Name;
+                    }
+                    for (int i = 0; i < c.Abilities.Count; i++)
+                    {   // abilità degli alleati: stessa forma, una carta può averne più d'una
+                        var a = c.Abilities[i]; a.Id = c.Id + ":ability" + i; a.Version = c.Version; a.Guild = c.Guild; a.Type = CardType.Instant;
+                        a.Name = a.Name ?? "Abilità di " + c.Name;
                     }
                     if (!r.CardVersions.TryGetValue(c.Id, out var l)) r.CardVersions[c.Id] = l = new List<CardDef>();
                     l.Add(c);
@@ -91,6 +96,7 @@ namespace Guilds.Core
                 var pr = Problem(e.Card); if (pr != null) { err.Add(pr); continue; }
                 var c = Card(e.Card, p);
                 if (c.Type == CardType.Guildmaster) err.Add($"«{c.Name}»: il Guildmaster non sta nel mazzo.");
+                if (c.Keywords.Contains("token")) err.Add($"«{c.Name}» è un token: non sta nel mazzo.");
                 if (c.Type != CardType.Resource && e.Count > p.N("maxCopies")) err.Add($"«{c.Name}»: {e.Count} copie, massimo {p.N("maxCopies")} (F1-05).");
                 if (gm != null && c.Guild != gm.Guild) err.Add($"«{c.Name}» non è della gilda del Guildmaster (F3-02, ipotesi H16).");
             }
@@ -153,7 +159,9 @@ namespace Guilds.Core
         {
             var err = Validate(p, d0, d1); string mapId = p.Map;
             if (err.Count > 0) throw new InvalidOperationException("Configurazione non valida:\n" + string.Join("\n", err));
-            var ids = d0.Expand().Concat(d1.Expand()).Concat(new[] { d0.Guildmaster, d1.Guildmaster }).Distinct();
+            var ids = d0.Expand().Concat(d1.Expand()).Concat(new[] { d0.Guildmaster, d1.Guildmaster }).Distinct().ToList();
+            // i token creati dalle carte dei mazzi fanno parte della partita anche se non stanno in nessun mazzo
+            ids.AddRange(ids.SelectMany(id => Card(id, p).Attacks).Where(e => e.Kind == "token").Select(e => e.Stat).Distinct().Except(ids).ToList());
             // la partita conserva una copia della configurazione e delle versioni delle carte
             return Game.Start(Json.Clone(p), Json.Clone(Map(mapId)), ids.Select(id => Json.Clone(Card(id, p))), Json.Clone(d0), Json.Clone(d1), seed);
         }
@@ -177,7 +185,8 @@ namespace Guilds.Core
             var gm = AnyVersion(gmId); int target = p.N("deckMin"), max = p.N("maxCopies");
             var pool = CardVersions.Keys.Select(id => Card(id, p)).Where(c => c != null && c.Guild == gm.Guild).ToList();
             var res = pool.FirstOrDefault(c => c.Type == CardType.Resource);
-            var cards = pool.Where(c => c.Type != CardType.Resource && c.Type != CardType.Guildmaster).ToList();
+            // se le carte sono più dei posti, quelle del foglio passano davanti alle carte di prova «(test)»
+            var cards = pool.Where(c => c.Type != CardType.Resource && c.Type != CardType.Guildmaster && !c.Keywords.Contains("token")).OrderBy(c => c.Name.EndsWith("(test)")).ToList();
             int other = Math.Min(target - (int)Math.Round(target * 0.36), cards.Count * max);
             int nRes = res == null ? 0 : Math.Max((int)Math.Round(other * 9 / 16.0), target - other);
             var d = new DeckDef { Id = "ottimizzato_" + gm.Guild.ToString().ToLowerInvariant(), Guildmaster = gmId,
@@ -197,6 +206,24 @@ namespace Guilds.Core
             var dir = Path.Combine(Root, "decks", "user"); Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, d.Id + ".json"), Json.Write(d), Encoding.UTF8);
             Decks.RemoveAll(x => x.Id == d.Id); Decks.Add(d);
+        }
+
+        /// <summary>Mazzo vuoto dell'utente per quel Guildmaster, con un Id libero. Esiste solo in memoria finché non si chiama SaveDeck.</summary>
+        public DeckDef NewDeck(string gmId)
+        {
+            var gm = AnyVersion(gmId); string b = "deck_" + gm.Guild.ToString().ToLowerInvariant(); int n = 1;
+            while (Deck($"{b}-mio{n}") != null) n++;
+            return new DeckDef { Id = $"{b}-mio{n}", Name = $"Mazzo nuovo, gilda {Names.Guild(gm.Guild)}", Guildmaster = gmId };
+        }
+        /// <summary>Riempie il mazzo come il mazzo ottimizzato per il preset: le carte compatibili della gilda in parti uguali più le risorse, fino al minimo.</summary>
+        public void Fill(DeckDef d, Preset p) => d.Cards = OptimizedDeck(d.Guildmaster, p).Cards;
+        public bool IsUserDeck(DeckDef d) => File.Exists(Path.Combine(Root, "decks", "user", d.Id + ".json"));
+        /// <summary>Elimina un mazzo dell'utente, file compreso. Restituisce null, oppure il motivo per cui non si può.</summary>
+        public string DeleteDeck(DeckDef d)
+        {
+            if (!IsUserDeck(d)) return "I mazzi di base non si eliminano: puoi modificarne una copia.";
+            File.Delete(Path.Combine(Root, "decks", "user", d.Id + ".json")); Decks.RemoveAll(x => x.Id == d.Id);
+            return null;
         }
 
         public void SavePreset(Preset p)

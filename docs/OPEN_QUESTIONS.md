@@ -46,9 +46,18 @@
 
 - **D47 — Sostituzione con lo stesso nome.** La pedina sostituita resta nella sua casella (non si sceglie una casella di evocazione) e mantiene lo stato tappata/stappata. Corretto?
 
-- **D48 — Mazzo dei mostri.** Ho fatto così: il mazzo (4 cura, 3 attacco, 3 pesca, numeri modificabili) si mescola a inizio partita e ogni casella M riceve la prima carta. Quando un mostro è sconfitto: resta come ostacolo, oppure (opzione) esce il prossimo del mazzo sulla stessa casella. Con la vita ripristinata i mostri tornano a vita piena a inizio di ogni turno. I benefici sono numeri modificabili (default: cura 3, +1 Attacco, una carta). È questo il funzionamento del mazzo? Quando si pesca un mostro nuovo, e dove entra?
+
 
 ## Risolte
+- **D55** → no: chi difende a distanza non restituisce i danni nemmeno quando un'unità con Flying lo attacca in mischia; chi difende in mischia e a contatto sì. Resta la regola di sempre. 28 nov 2026.
+- **D48** → va bene così; un mostro sconfitto è rimpiazzato dal prossimo del mazzo, sulla stessa casella (ora è il default). 28 nov 2026.
+- **D49** → Flying non dà immunità ai danni: la possono attaccare solo unità che volano o a distanza; attaccata no, ma chi è in mischia le restituisce i danni se è lei ad attaccarlo da vicino. 28 nov 2026.
+- **D50** → sceglie il giocatore (preda di Deadly Roofdroppers, cura dell'Anointer's Apprentice, casella del token di Zavi-Kher). 28 nov 2026.
+- **D51** → sì: Stealth e Taunt solo per gli attacchi, Stealth annulla tutto lo scambio, Perilous di chi difende solo a contatto. 28 nov 2026.
+- **D52** → sì: Root e Frost fermano spinte e scambi; Acyrem bloccato non si sposta ma fa i danni. 28 nov 2026.
+- **D53** → nel turno extra di Time Conundrum tutto si stappa. 28 nov 2026.
+- **D54** → i mazzi nuovi vanno bene; in più c'è la pagina dei mazzi, e i mazzi da 60 con mano da 7 si provano cambiando due numeri del preset. 28 nov 2026.
+- Carte del foglio nuovo: Flying, Thieflings Lead, abilità degli alleati sempre attivabili, costi di Anointer's Apprentice e Acyrem, Unexhaust, Chromatic Doubling e pool delle risorse, Frost, Ordan 1/4, Small Square 3×3, Time Conundrum, Unexpected Comeback: dettagli in `docs/PROGRESS.md`. 28 nov 2026.
 - **D36** → il movimento è sempre subordinato al tap, salvo che una carta dica altro. Spostamento in risposta: SCH-SCARTO (tap + scarto) oppure SCH-TAP (solo tap). SCH-CARTE tolta: le carte che spostano valgono sempre, secondo il proprio testo. 15 nov 2026.
 - **D31 (veleno)** → due varianti da provare: i segnalini restano (P01) oppure calano di uno ogni volta che fanno danno, all'inizio del turno dell'unità avvelenata (P01l). 15 nov 2026.
 - **D38** → l'attacco senza cambiare casella avviene comunque con un tap: il tap è il movimento. Ordine: tap > movimento > attacco se c'è un bersaglio legale. 15 nov 2026.

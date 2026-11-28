@@ -60,9 +60,14 @@ namespace Guilds.Core
         }
 
         /// <summary>Mosse degli scacchi (F2-13). free: la casella è libera da unità. Non si attraversano le unità; il Cavallo salta.</summary>
-        public Dictionary<Cell, List<Cell>> ChessReach(Cell from, string role, Func<Cell, bool> free)
+        public Dictionary<Cell, List<Cell>> ChessReach(Cell from, string role, Func<Cell, bool> free, bool fly = false)
         {
             var res = new Dictionary<Cell, List<Cell>>();
+            if (fly)
+            {   // Flying: stesse direzioni del pezzo, ma passa sopra a tutto; si ferma dove «free» lo permette (anche su un muro)
+                foreach (var k in All().Where(c => !c.Equals(from) && free(c) && ChessLine(from, c, role))) res[k] = new List<Cell> { k };
+                return res;
+            }
             bool Ok(Cell c) => !BlocksMove(c) && free(c);
             bool orth = role != "bishop" && role != "knight", diag = role != "rook" && role != "knight" && role != "pawn";
             int max = role == "king" || role == "pawn" ? 1 : 99;
@@ -86,6 +91,23 @@ namespace Guilds.Core
             return res;
         }
 
+        /// <summary>Geometria pura della mossa di un pezzo, senza ostacoli: serve alle unità con Flying.</summary>
+        static bool ChessLine(Cell a, Cell b, string role)
+        {
+            int dx = Math.Abs(a.X - b.X), dy = Math.Abs(a.Y - b.Y), far = Math.Max(dx, dy);
+            bool orth = dx == 0 || dy == 0, diag = dx == dy, knight = dx + dy == 3 && dx != 0 && dy != 0;
+            switch (role)
+            {
+                case "king": return far == 1;
+                case "pawn": return dx + dy == 1;
+                case "rook": return orth;
+                case "bishop": return diag;
+                case "knight": return knight;
+                case "queenknight": return orth || diag || knight;
+                default: return orth || diag; // queen
+            }
+        }
+
         public IEnumerable<Cell> All() { for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (Code(new Cell(x, y)) != "") yield return new Cell(x, y); }
         public string Code(Cell c) => c.X < 0 || c.Y < 0 || c.X >= W || c.Y >= H ? "" : Map.Cells[H - 1 - c.Y][c.X] ?? "";
         public bool InMap(Cell c) => Code(c) != "";
@@ -103,7 +125,7 @@ namespace Guilds.Core
         }
 
         /// <summary>Caselle raggiungibili in 1..max passi (anche diagonali), col percorso. passable: si può attraversare; canStop: ci si può fermare.</summary>
-        public Dictionary<Cell, List<Cell>> Reach(Cell from, int max, Func<Cell, bool> passable, Func<Cell, bool> canStop)
+        public Dictionary<Cell, List<Cell>> Reach(Cell from, int max, Func<Cell, bool> passable, Func<Cell, bool> canStop, bool fly = false)
         {
             var paths = new Dictionary<Cell, List<Cell>> { [from] = new List<Cell>() };
             var q = new Queue<Cell>(); q.Enqueue(from);
@@ -114,7 +136,7 @@ namespace Guilds.Core
                 for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++)
                 {
                     var n = new Cell(k.X + dx, k.Y + dy);
-                    if ((dx == 0 && dy == 0) || paths.ContainsKey(n) || BlocksMove(n) || !passable(n)) continue;
+                    if ((dx == 0 && dy == 0) || paths.ContainsKey(n) || (fly ? !InMap(n) : BlocksMove(n)) || !passable(n)) continue; // Flying: sorvola muri, Torri e mostri
                     paths[n] = new List<Cell>(paths[k]) { n }; q.Enqueue(n);
                 }
             }
@@ -141,15 +163,16 @@ namespace Guilds.Core
         /// Toccare solo un angolo di una casella bloccante è valido; correre lungo un suo bordo no.
         /// mode: «angoli» (questa regola), «angoli-netta» (toccare anche solo un angolo di un muro, di una Torre o di un'unità non amica
         /// invalida quella retta; per l'highground resta la regola base), «centro» (una sola retta, dal centro di a al centro di b).</summary>
-        public bool Los(Cell a, Cell b, Func<Cell, bool> unitBlocks, string mode = "angoli") => LosLine(a, b, unitBlocks, mode) != null;
+        public bool Los(Cell a, Cell b, Func<Cell, bool> unitBlocks, string mode = "angoli", bool fly = false) => LosLine(a, b, unitBlocks, mode, fly) != null;
 
-        public (float x0, float y0, float x1, float y1)? LosLine(Cell a, Cell b, Func<Cell, bool> unitBlocks, string mode = "angoli")
+        /// <summary>fly: chi guarda ha Flying e ignora le differenze d'altezza (l'highground non blocca).</summary>
+        public (float x0, float y0, float x1, float y1)? LosLine(Cell a, Cell b, Func<Cell, bool> unitBlocks, string mode = "angoli", bool fly = false)
         {
             if (a.Equals(b)) return (a.X + .5f, a.Y + .5f, a.X + .5f, a.Y + .5f);
             int ra = hgRegion[a.X, a.Y], rb = hgRegion[b.X, b.Y];
             var others = All().Where(c => !c.Equals(a) && !c.Equals(b)).ToList();
             var hard = others.Where(c => Opaque(c) || unitBlocks(c)).ToList();
-            var high = others.Where(c => hgRegion[c.X, c.Y] != 0 && hgRegion[c.X, c.Y] != ra && hgRegion[c.X, c.Y] != rb).ToList();
+            var high = others.Where(c => !fly && hgRegion[c.X, c.Y] != 0 && hgRegion[c.X, c.Y] != ra && hgRegion[c.X, c.Y] != rb).ToList();
             double limit = mode == "angoli-netta" ? -0.5 : 1e-9; // netta: anche il solo contatto (lunghezza 0) blocca
             (float, float, float, float)? Try(double x0, double y0, double x1, double y1) =>
                 hard.All(c => ClipLength(x0, y0, x1, y1, c) < limit) && high.All(c => ClipLength(x0, y0, x1, y1, c) < 1e-9)

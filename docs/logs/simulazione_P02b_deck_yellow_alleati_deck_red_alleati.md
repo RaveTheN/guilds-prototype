@@ -1,6 +1,6 @@
 # Resoconto partita — Guilds prototipo
 
-- Versione prototipo: 0.13.0 (M4+)
+- Versione prototipo: 0.15.0 (M5)
 - Preset: P02b — Alleati — doppio profilo d'attacco (clone di P02) — TEST PARZIALE
 - Mappa: mappa_8x8 (originale)
 - Simbolo gilda gialla: stivale
@@ -55,7 +55,7 @@
 - Vittoria distruggendo la Torre: no
 - Mostri (caselle M): inerti
 - Vita dei mostri: persistente
-- Quando un mostro è sconfitto: resta
+- Quando un mostro è sconfitto: nuovo
 - Mostro della cura (sconfitto: il Guildmaster di chi lo sconfigge si cura) — carte nel mazzo dei mostri: 4
 - Mostro «cura»: punti vita: 4
 - Mostro «cura»: danno restituito a chi è a contatto: 1
@@ -207,8 +207,8 @@ nota di prova
 - T4 [auto] G1 pesca una carta.
 - T4 Dalia Shadowstep usa la sua abilità su Fiaran Rushblood (costo [Stivale]).
 - T4 G2 passa.
-- T4 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 15/20).
 - T4 [auto] Fiaran Rushblood riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T4 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 15/20).
 - T4 G1 gioca Essenza gialla (entra pronta).
 - T4 G1 gioca Polvere accecante (test) su Fiaran Rushblood (costo [Stivale]).
 - T4 G2 passa.
@@ -251,8 +251,8 @@ nota di prova
 - T6 G1 passa.
 - T6 Bomba di Fiaran: Croce su A5, 2 danni a Dalia Shadowstep (Salute 9/20).
 - T6 G2 passa.
-- T6 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 8/20).
 - T6 [auto] Fiaran Rushblood riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T6 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 8/20).
 - T6 G1 gioca Essenza gialla (entra pronta).
 - T6 G1 gioca Toxic Shiv (test) su Fiaran Rushblood (costo [Stivale]).
 - T6 G2 passa.
@@ -289,8 +289,8 @@ nota di prova
 - T8 G1 gioca Essenza gialla (entra pronta).
 - T8 Dalia Shadowstep usa la sua abilità su Fiaran Rushblood (costo [Stivale]).
 - T8 G2 passa.
-- T8 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 0/20).
 - T8 [auto] Fiaran Rushblood riceve un segnalino veleno da Dalia Shadowstep (Venomous).
+- T8 Lama di Dalia: 1 danni a Fiaran Rushblood (Salute 0/20).
 - T8 [auto] Fine partita: vince G1. Fiaran Rushblood è stato sconfitto (F1-54).
 
 ## Configurazione completa (copia)
