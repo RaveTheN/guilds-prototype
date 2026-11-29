@@ -1,0 +1,140 @@
+[
+ {
+  "id": "n_lane_runner",
+  "version": 1,
+  "name": "Lane Runner",
+  "guild": "Neutral",
+  "type": "Ally",
+  "costColored": 0,
+  "costGeneric": 1,
+  "target": "none",
+  "effects": [],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Neutral",
+  "tests": "Risorsa generica all'ingresso e ritorno in mano quando è distrutta",
+  "rationale": "Valori del foglio. «Add {1}» (notazione dei fogli precedenti) = 1 risorsa generica nel pool, subito. Nei fogli precedenti era una carta gialla (D56).",
+  "attack": 1,
+  "health": 2,
+  "range": "melee",
+  "role": "pawn",
+  "keywords": [
+   "swift"
+  ],
+  "enters": [
+   {
+    "kind": "addGeneric",
+    "amount": 1
+   }
+  ],
+  "destroyed": [
+   {
+    "kind": "returnHand",
+    "amount": 0
+   }
+  ]
+ },
+ {
+  "id": "n_onyx_lotus",
+  "version": 1,
+  "name": "Onyx lotus",
+  "guild": "Neutral",
+  "type": "Item",
+  "costColored": 0,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "anyColors",
+    "amount": 3
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Neutral",
+  "tests": "Risorse in colori scelti dal giocatore, una volta sola",
+  "rationale": "Costo e testo del foglio. Resta sul tavolo finché non lo sacrifichi; i tre colori si scelgono in quel momento (D58)."
+ },
+ {
+  "id": "n_ring_red",
+  "version": 1,
+  "name": "Red ring",
+  "guild": "Neutral",
+  "type": "Item",
+  "costColored": 0,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "produce",
+    "amount": 1,
+    "stat": "Red"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Neutral",
+  "tests": "Risorsa rosso in un mazzo di un'altra gilda",
+  "rationale": "Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta."
+ },
+ {
+  "id": "n_ring_yellow",
+  "version": 1,
+  "name": "Yellow ring",
+  "guild": "Neutral",
+  "type": "Item",
+  "costColored": 0,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "produce",
+    "amount": 1,
+    "stat": "Yellow"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Neutral",
+  "tests": "Risorsa giallo in un mazzo di un'altra gilda",
+  "rationale": "Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta."
+ },
+ {
+  "id": "n_ring_green",
+  "version": 1,
+  "name": "Green ring",
+  "guild": "Neutral",
+  "type": "Item",
+  "costColored": 0,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "produce",
+    "amount": 1,
+    "stat": "Green"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Neutral",
+  "tests": "Risorsa verde in un mazzo di un'altra gilda",
+  "rationale": "Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta."
+ },
+ {
+  "id": "n_ring_blue",
+  "version": 1,
+  "name": "Blue ring",
+  "guild": "Neutral",
+  "type": "Item",
+  "costColored": 0,
+  "costGeneric": 0,
+  "target": "none",
+  "effects": [
+   {
+    "kind": "produce",
+    "amount": 1,
+    "stat": "Blue"
+   }
+  ],
+  "originKind": "fonte esistente",
+  "originSource": "Cards - new version.xlsx, foglio Neutral",
+  "tests": "Risorsa blu in un mazzo di un'altra gilda",
+  "rationale": "Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta."
+ }
+]

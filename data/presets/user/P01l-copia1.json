@@ -31,7 +31,8 @@
     "units": "alleati",
     "gmRole": "steps",
     "monsterNext": "nuovo",
-    "moveStyle": "passi"
+    "moveStyle": "passi",
+    "deckGuilds": "tutte"
   },
   "numbers": {
     "resourcesPerTurn": 1,
@@ -47,7 +48,9 @@
     "monsterN_pesca": 2,
     "monsterHp_pesca": 5,
     "monsterGain_pesca": 2,
-    "monsterWin": 3
+    "monsterWin": 3,
+    "handStart": 6,
+    "deckMin": 40
   },
   "hypotheses": [
     "H1 Carte risorsa: una per turno; restano in gioco sul tavolo; si TAPPANO per pagare 1 risorsa del loro colore e si stappano all'inizio del proprio turno. Entrano stappate e producono subito (deciso il 14 nov; parametro per provarle tappate). Quelle rimaste pronte servono per istantanee e abilità nel turno avversario. 9 per mazzo.",

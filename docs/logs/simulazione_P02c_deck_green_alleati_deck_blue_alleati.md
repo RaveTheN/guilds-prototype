@@ -1,6 +1,6 @@
 # Resoconto partita — Guilds prototipo
 
-- Versione prototipo: 0.15.1 (M5)
+- Versione prototipo: 0.16.0 (M5)
 - Preset: P02c — Alleati — ogni unità deve muovere (clone di P02) — TEST PARZIALE
 - Mappa: mappa_8x8 (originale)
 - Simbolo gilda gialla: stivale

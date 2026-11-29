@@ -190,6 +190,21 @@ Richiesta di Peppe: il clic che scorreva i mazzi uno alla volta è troppo grosso
 
 Verifica: `dotnet test tests` 99 su 99 (test nuovo: mazzo misto non valido di base, valido con la regola, partita simulata fino alla fine, carta blu pagata solo con una risorsa blu). L'interfaccia compila contro le librerie di Unity; **elenco e spunta non visti a schermo**.
 
+## Carte neutre (29 nov 2026, v0.16.0)
+Peppe non trovava le carte neutre nella pagina dei mazzi: non c'erano, perché il 28 nov erano state escluse. Ora ci sono le sei del foglio «Neutral» di `Cards -  new version.xlsx` (111 carte in tutto, `data/cards/neutral.json`).
+
+- **Neutre**: una «gilda» a parte. Stanno in ogni mazzo, anche senza la regola di test «carte di ogni gilda», e costano solo risorse generiche. Nell'editor compaiono sempre, dopo le carte della gilda del Guildmaster, con l'etichetta «[neutra]». «Riempi da solo» e i mazzi ottimizzati non le mettono.
+- **Lane Runner** (alleato 1/2, Swift, costo 1): entrando aggiunge 1 risorsa generica al pool; distrutto torna in mano. Le risorse generiche pagano solo la parte generica dei costi e si perdono a fine turno, come il resto del pool.
+- **Red, Yellow, Green, Blue ring** (costo 0): restano sul tavolo fra le carte risorsa, pronti, e si tappano per 1 risorsa del loro colore, anche da soli quando si paga una carta. Servono a pagare le carte di un'altra gilda nei mazzi misti. Non contano per il limite di carte risorsa a turno.
+- **Onyx lotus** (costo 0): resta sul tavolo; col tasto T lo sacrifichi e scegli tre colori (dodici carte risorsa nella striscia in basso, tre per colore: ne clicchi tre). Finché è lì le sue risorse non sono contate fra quelle disponibili.
+- **Non aggiunta**: «Fogswamps Runner», che nel foglio Neutral è identica alla carta gialla già in gioco.
+
+**Letture da confermare** (D56–D59 in `docs/OPEN_QUESTIONS.md`): gli anelli nel foglio sono «Artifact - attachment», qui stanno sul tavolo e non su un'unità; Lane Runner nei fogli precedenti era gialla.
+
+**Limiti**: il giocatore automatico mette in gioco anelli e loto e usa gli anelli pagando, ma non sacrifica mai il loto. Con la variante «Edifici» anelli e loto si colpiscono come le carte risorsa. Nessun disegno né colore proprio per le neutre: grigio, sigla «N».
+
+Verifica: `dotnet test tests` 100 su 100 (test nuovo: neutre valide in ogni mazzo, partita simulata, Lane Runner, anello, loto con scelta dei colori). L'interfaccia compila contro le librerie di Unity; **non vista a schermo**.
+
 ## Che cosa funziona
 - Logica in `Assets/Guilds/Core` (assembly con `noEngineReferences`), compilata anche da `core/Guilds.Core.csproj`.
 - Preset di base: la famiglia **P01** (duello dei Guildmaster e le sue varianti) e i preset delle evoluzioni **P02–P07** elencati sopra.

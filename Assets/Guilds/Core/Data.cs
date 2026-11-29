@@ -26,7 +26,7 @@ namespace Guilds.Core
 
     public class Repo
     {
-        public const string PrototypeVersion = "0.15.1 (M5)";
+        public const string PrototypeVersion = "0.16.0 (M5)";
         public string Root;
         public Dictionary<string, List<CardDef>> CardVersions = new Dictionary<string, List<CardDef>>();
         public List<DeckDef> Decks = new List<DeckDef>();
@@ -98,7 +98,7 @@ namespace Guilds.Core
                 if (c.Type == CardType.Guildmaster) err.Add($"«{c.Name}»: il Guildmaster non sta nel mazzo.");
                 if (c.Keywords.Contains("token")) err.Add($"«{c.Name}» è un token: non sta nel mazzo.");
                 if (c.Type != CardType.Resource && e.Count > p.N("maxCopies")) err.Add($"«{c.Name}»: {e.Count} copie, massimo {p.N("maxCopies")} (F1-05).");
-                if (gm != null && c.Guild != gm.Guild && p.C("deckGuilds") != "tutte") err.Add($"«{c.Name}» non è della gilda del Guildmaster (F3-02, ipotesi H16).");
+                if (gm != null && c.Guild != gm.Guild && c.Guild != Guild.Neutral && p.C("deckGuilds") != "tutte") err.Add($"«{c.Name}» non è della gilda del Guildmaster (F3-02, ipotesi H16).");
             }
             return err;
         }
@@ -162,6 +162,8 @@ namespace Guilds.Core
             var ids = d0.Expand().Concat(d1.Expand()).Concat(new[] { d0.Guildmaster, d1.Guildmaster }).Distinct().ToList();
             // i token creati dalle carte dei mazzi fanno parte della partita anche se non stanno in nessun mazzo
             ids.AddRange(ids.SelectMany(id => Card(id, p).Attacks).Where(e => e.Kind == "token").Select(e => e.Stat).Distinct().Except(ids).ToList());
+            // l'Onyx lotus fa scegliere i colori fra le carte risorsa: servono tutte nella partita, anche quelle che non stanno nei mazzi
+            if (ids.Any(id => Card(id, p).Is("anyColors"))) ids.AddRange(CardVersions.Keys.Where(id => AnyVersion(id).Type == CardType.Resource && Card(id, p) != null).Except(ids).ToList());
             // la partita conserva una copia della configurazione e delle versioni delle carte
             return Game.Start(Json.Clone(p), Json.Clone(Map(mapId)), ids.Select(id => Json.Clone(Card(id, p))), Json.Clone(d0), Json.Clone(d1), seed);
         }

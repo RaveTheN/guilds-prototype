@@ -603,7 +603,7 @@ namespace Guilds.Core
 
         // ---------- carte ----------
         /// <summary>Risorse spendibili ora: carte risorsa stappate di quel colore + risorse già prodotte e non spese (pool).</summary>
-        public int Available(int player, Guild g) => Players[player].Pool[g] + Players[player].Resources.Count(r => !r.Tapped && Def(r.CardId).Guild == g);
+        public int Available(int player, Guild g) => Players[player].Pool[g] + Players[player].Resources.Count(r => !r.Tapped && Def(r.CardId).Makes() == g);
         public int AvailableTotal(int player) => Enum.GetValues(typeof(Guild)).Cast<Guild>().Sum(g => Available(player, g));
         /// <summary>flash: costo alternativo del Flashback (solo risorse della gilda).</summary>
         public bool CanPay(int player, CardDef c, bool flash = false) => flash ? Available(player, c.Guild) >= c.Flashback
@@ -611,13 +611,13 @@ namespace Guilds.Core
         void Spend(int player, Guild g)
         {
             var p = Players[player];
-            if (p.Pool[g] > 0) p.Pool[g]--; else p.Resources.First(r => !r.Tapped && Def(r.CardId).Guild == g).Tapped = true;
+            if (p.Pool[g] > 0) p.Pool[g]--; else p.Resources.First(r => !r.Tapped && Def(r.CardId).Makes() == g).Tapped = true;
         }
         void Pay(int player, CardDef c, bool flash = false)
         {
             for (int i = 0; i < (flash ? c.Flashback : c.CostColored); i++) Spend(player, c.Guild);
-            for (int i = 0; i < (flash ? 0 : c.CostGeneric); i++) // il generico consuma prima i colori diversi da quello della carta
-                Spend(player, Enum.GetValues(typeof(Guild)).Cast<Guild>().Where(g => Available(player, g) > 0).OrderBy(g => g == c.Guild).First());
+            for (int i = 0; i < (flash ? 0 : c.CostGeneric); i++) // il generico consuma prima le risorse generiche, poi i colori diversi da quello della carta
+                Spend(player, Enum.GetValues(typeof(Guild)).Cast<Guild>().Where(g => Available(player, g) > 0).OrderBy(g => g == Guild.Neutral ? 0 : g == c.Guild ? 2 : 1).First());
         }
         /// <summary>Tappa una propria carta risorsa senza giocare nulla: la risorsa va nel pool e resta spendibile fino a fine turno (decisione del 28 nov 2026).</summary>
         public string TapResource(int player, int index)
@@ -625,8 +625,16 @@ namespace Guilds.Core
             if (player != Actor || (Phase != Phase.Main && Phase != Phase.Response)) return "Non è il tuo momento di agire.";
             var res = Players[player].Resources;
             if (index < 0 || index >= res.Count || res[index].Tapped) return "Quella carta risorsa non è pronta.";
-            var g = Def(res[index].CardId).Guild; res[index].Tapped = true; Players[player].Pool[g]++;
-            Say(player, "resource", $"G{player + 1} tappa {Def(res[index].CardId).Name}: 1 risorsa {Names.Guild(g)} nel pool fino a fine turno.");
+            var c = Def(res[index].CardId);
+            if (c.Makes() == null)
+            {   // Onyx lotus: tap e sacrificio. I colori li sceglie il giocatore fra le carte risorsa mostrate, una per ogni risorsa da aggiungere
+                int n = c.Effects[0].Amount; res.RemoveAt(index); Players[player].Discard.Add(c.Id);
+                Say(player, "resource", $"G{player + 1} sacrifica {c.Name}: {n} risorse nel pool, nei colori che sceglie.");
+                Ask(player, "colors", c, Cards.Values.Where(x => x.Type == CardType.Resource).OrderBy(x => x.Guild != Def(Gm(player)).Guild).SelectMany(x => Enumerable.Repeat(x.Id, n)), n);
+                return null;
+            }
+            var g = c.Makes().Value; res[index].Tapped = true; Players[player].Pool[g]++;
+            Say(player, "resource", $"G{player + 1} tappa {c.Name}: 1 risorsa {Names.Guild(g)} nel pool fino a fine turno.");
             return null;
         }
 
@@ -881,6 +889,9 @@ namespace Guilds.Core
                 case "tuck":
                     p.Hand.Remove(picked[0]); if (bottom) p.Deck.Add(picked[0]); else p.Deck.Insert(0, picked[0]);
                     Say(player, "resolve", $"{name}: G{player + 1} mette una carta della mano {(bottom ? "in fondo al" : "in cima al")} mazzo."); break;
+                case "colors":
+                    foreach (var id in picked) p.Pool[Def(id).Guild]++;
+                    Say(player, "resource", $"{name}: G{player + 1} aggiunge al pool {string.Join(", ", picked.GroupBy(id => Def(id).Guild).Select(x => $"{x.Count()} {Names.Guild(x.Key)}"))}."); break;
                 case "peek":
                     p.Deck.RemoveRange(0, ch.Cards.Count); p.Hand.Add(picked[0]); p.Deck.AddRange(ch.Cards.Where((id, i) => i != idx[0]));
                     Say(player, "resolve", $"{name}: G{player + 1} guarda {ch.Cards.Count} carte, ne prende una e mette le altre in fondo al mazzo."); break;
@@ -921,7 +932,8 @@ namespace Guilds.Core
         public bool HasAnyResponse(int player) =>
             Phase == Phase.Response && player == Priority &&
             (Enumerable.Range(0, Players[player].Hand.Count).Any(i => WhyNotPlay(player, i) == null) || WhyNotAbility(player) == null || Units.Any(u => u.Owner == player && WhyNotMove(player, u.Id) == null)
-            || Units.Any(u => u.Owner == player && u.Id >= 2 && u.Placed && Enumerable.Range(0, Def(u).Abilities.Count).Any(i => WhyNotAbility(player, u.Id, i) == null)));
+            || Units.Any(u => u.Owner == player && u.Id >= 2 && u.Placed && Enumerable.Range(0, Def(u).Abilities.Count).Any(i => WhyNotAbility(player, u.Id, i) == null))
+            || Players[player].Resources.Any(r => !r.Tapped && Def(r.CardId).OnTable && Def(r.CardId).Makes() == null)); // un Onyx lotus pronto: le sue risorse non si contano finché non lo sacrifichi
 
         /// <summary>«Prefer» di chi rinuncia all'attacco (Thieflings Lead).</summary>
         public const int NoAttack = -999;
@@ -1057,7 +1069,9 @@ namespace Guilds.Core
                     : !seen ? "il bersaglio non è più in linea di vista (F1-57)" : null;
             }
             if (c.Type == CardType.Item && fail == null)
-            {   // senza bersaglio va al Guildmaster; con un bersaglio va a quell'unità e la segue finché resta in gioco
+            {   // anelli e Onyx lotus restano sul tavolo, pronti, fra le carte risorsa (lettura del 29 nov 2026: D57)
+                if (c.OnTable) { p.Resources.Add(new Permanent { CardId = c.Id }); Say(it.Controller, "resolve", $"{c.Name} resta sul tavolo di G{it.Controller + 1}, pronto."); return; }
+                // senza bersaglio va al Guildmaster; con un bersaglio va a quell'unità e la segue finché resta in gioco
                 var holder = t ?? me; holder.Items.Add(c.Id);
                 foreach (var e in c.Effects) holder.Mods.Add(new Modifier { Stat = e.Stat, Amount = e.Amount, ExpiresTurn = -1, Source = c.Id });
                 Say(it.Controller, "resolve", $"{c.Name} è assegnato a {Def(holder).Name}."); return;
@@ -1153,7 +1167,7 @@ namespace Guilds.Core
                     Say(pl, "resolve", $"{c.Name}: le risorse non spese di G{pl + 1} raddoppiano (ora {p.Pool.Values.Sum()} nel pool)."); break;
                 case "extraTurn":
                     foreach (var g in p.Pool.Keys.ToList()) while (p.Pool[g] > 0 && AvailableTotal(pl) > e.Amount) p.Pool[g]--;
-                    foreach (var r in p.Resources) if (!r.Tapped && AvailableTotal(pl) > e.Amount) r.Tapped = true;
+                    foreach (var r in p.Resources) if (!r.Tapped && Def(r.CardId).Makes() != null && AvailableTotal(pl) > e.Amount) r.Tapped = true;
                     p.ExtraTurns++; Say(pl, "resolve", $"{c.Name}: a G{pl + 1} restano {AvailableTotal(pl)} risorse; dopo questo turno ne gioca un altro."); break;
                 case "damageLine":
                 {
@@ -1253,6 +1267,10 @@ namespace Guilds.Core
                 case "damageOwnGm": { int d = Hurt(u, Gm(pl), e.Amount); Say(pl, "trigger", $"{n}: {d} danni a {Def(struck).Name} (Salute {Health(struck)}/{MaxHealth(struck)}).", true); break; }
                 case "discardRandom": DiscardRandom(1 - pl, n); break;
                 case "draw": for (int i = 0; i < e.Amount && Phase != Phase.Over; i++) Draw(pl, false); break;
+                case "addGeneric": Players[pl].Pool[Guild.Neutral] += e.Amount; Say(pl, "trigger", $"{n}: G{pl + 1} aggiunge {e.Amount} risorsa generica al pool.", true); break;
+                case "returnHand": // la carta è appena finita negli scarti: torna in mano (non se è stata rimossa dal gioco)
+                    if (Players[pl].Discard.Remove(u.CardId)) { Players[pl].Hand.Add(u.CardId); Say(pl, "trigger", $"{n} torna in mano a G{pl + 1}.", true); }
+                    break;
                 case "resourceNext": Players[pl].NextResources += e.Amount; Say(pl, "trigger", $"{n}: G{pl + 1} aggiungerà {e.Amount} risorsa all'inizio del suo prossimo turno.", true); break;
                 case "token":
                 {   // la casella adiacente la sceglie il giocatore; la prima proposta è la più vicina al bersaglio dell'attacco

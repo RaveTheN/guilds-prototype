@@ -109,11 +109,11 @@ namespace Guilds.Unity
             G.Label(new Rect(ir.x, ir.y, 70, 30), "Nome", small); editDeck.Name = G.TextField(new Rect(ir.x + 70, ir.y, Mathf.Min(460, cw - 70), 30), editDeck.Name);
             int total = editDeck.Cards.Sum(e => e.Count), nRes = editDeck.Cards.Where(e => Repo.AnyVersion(e.Card)?.Type == CardType.Resource).Sum(e => e.Count), nAlly = editDeck.Cards.Where(e => Repo.AnyVersion(e.Card)?.Type == CardType.Ally).Sum(e => e.Count);
             G.Label(new Rect(ir.x, ir.y + 34, cw, 24), $"{editDeck.Id} — Guildmaster {gm.Name} — {total} carte: {nRes} risorse, {nAlly} alleati, {total - nRes - nAlly} altre (minimo {preset.N("deckMin")}, massimo {preset.N("maxCopies")} copie, risorse escluse)", small);
-            // con la regola di test «carte di ogni gilda» si vedono tutte le carte, quelle della gilda del Guildmaster per prime;
+            // le carte neutre si vedono sempre, dopo quelle della gilda del Guildmaster; con la regola di test «carte di ogni gilda» anche tutte le altre;
             // le carte di un'altra gilda già nel mazzo si vedono sempre, altrimenti non si potrebbero togliere
             bool all = preset.C("deckGuilds") == "tutte";
-            var pool = Repo.CardVersions.Keys.Select(Repo.AnyVersion).Where(c => c.Type != CardType.Guildmaster && !c.Keywords.Contains("token") && (all || c.Guild == gm.Guild || editDeck.Cards.Any(e => e.Card == c.Id)))
-                .OrderBy(c => c.Guild != gm.Guild).ThenBy(c => c.Guild).ToList();
+            var pool = Repo.CardVersions.Keys.Select(Repo.AnyVersion).Where(c => c.Type != CardType.Guildmaster && !c.Keywords.Contains("token") && (all || c.Guild == gm.Guild || c.Guild == Guild.Neutral || editDeck.Cards.Any(e => e.Card == c.Id)))
+                .OrderBy(c => c.Guild == gm.Guild ? 0 : c.Guild == Guild.Neutral ? 1 : 2).ThenBy(c => c.Guild).ToList();
             var list = new Rect(ir.x, ir.y + 62, cw, ir.height - 62 - 150);
             editScroll = G.BeginScrollView(list, editScroll, new Rect(0, 0, cw - 24, pool.Count * 34));
             for (int i = 0; i < pool.Count; i++)
@@ -121,7 +121,7 @@ namespace Guilds.Unity
                 var c = pool[i]; int n = editDeck.Cards.FirstOrDefault(e => e.Card == c.Id)?.Count ?? 0; float ry = i * 34;
                 if (i % 2 == 1) Fill(new Rect(0, ry, cw - 24, 34), new Color(0.15f, 0.15f, 0.17f));
                 bool ok = Repo.Card(c.Id, preset) != null;
-                G.Label(new Rect(4, ry + 4, cw - 190, 28), (ok ? "" : "<color=#ff9090>") + (c.Guild == gm.Guild ? "" : $"[gilda {Names.Guild(c.Guild)}] ") + $"{c.Name} — {Names.Type(c.Type)}, costo {CardRules.Cost(c, preset)}" + (ok ? "" : " — non compatibile con questo preset</color>"), small);
+                G.Label(new Rect(4, ry + 4, cw - 190, 28), (ok ? "" : "<color=#ff9090>") + (c.Guild == gm.Guild ? "" : c.Guild == Guild.Neutral ? "[neutra] " : $"[gilda {Names.Guild(c.Guild)}] ") + $"{c.Name} — {Names.Type(c.Type)}, costo {CardRules.Cost(c, preset)}" + (ok ? "" : " — non compatibile con questo preset</color>"), small);
                 int set = n;
                 GUI.enabled = n > 0; if (G.Button(new Rect(cw - 170, ry + 3, 36, 28), "−")) set = n - 1;
                 GUI.enabled = true; G.Label(new Rect(cw - 124, ry + 4, 40, 28), n.ToString(), bold);

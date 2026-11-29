@@ -492,6 +492,64 @@ ENTRA: pesca una carta.
 - Regole richieste: type.Instant, target.own, cost.resources, effect.heal
 - Preset compatibili: P01-9x7, P01, P01b, P01d, P01e, P01g, P01h, P01i, P01j, P01k, P01l, P01m, P01n, P01o, P02, P02a, P02b, P02c, P03, P03a, P03b, P04, P05, P05a, P06, P07, P01l-copia1
 
+## Gilda neutra
+
+### Lane Runner
+- ID e versione: `n_lane_runner@v1` — Alleato — costo 1 — Attacco 1, Salute 2, melee
+- Testo effettivo: Alleato: evocalo su una casella libera. Corpo a corpo. Attacco 1, Salute 2. Swift: può agire nel turno in cui entra. Con i ruoli degli scacchi muove come: Pedone.
+ENTRA: aggiungi 1 risorsa generica al pool, fino a fine turno (paga solo la parte generica dei costi).
+DISTRUTTA: torna in mano al proprietario.
+- Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
+- Serve a testare: Risorsa generica all'ingresso e ritorno in mano quando è distrutta
+- Motivazione dei valori: Valori del foglio. «Add {1}» (notazione dei fogli precedenti) = 1 risorsa generica nel pool, subito. Nei fogli precedenti era una carta gialla (D56).
+- Regole richieste: type.Ally, target.none, cost.resources, range.melee, effect.addGeneric, effect.returnHand, keyword.swift
+- Preset compatibili: P02, P02a, P02b, P02c, P03, P03b, P01l-copia1
+
+### Onyx lotus
+- ID e versione: `n_onyx_lotus@v1` — Oggetto — costo 0
+- Testo effettivo: Artefatto: resta sul tuo tavolo, pronto. Tap e sacrificalo: aggiungi 3 risorse al pool, nei colori che scegli, fino a fine turno.
+- Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
+- Serve a testare: Risorse in colori scelti dal giocatore, una volta sola
+- Motivazione dei valori: Costo e testo del foglio. Resta sul tavolo finché non lo sacrifichi; i tre colori si scelgono in quel momento (D58).
+- Regole richieste: type.Item, target.none, effect.anyColors
+- Preset compatibili: P01-9x7, P01, P01b, P01d, P01e, P01g, P01h, P01i, P01j, P01k, P01l, P01m, P01n, P01o, P02, P02a, P02b, P02c, P03, P03a, P03b, P04, P05, P05a, P06, P07, P01l-copia1
+
+### Red ring
+- ID e versione: `n_ring_red@v1` — Oggetto — costo 0
+- Testo effettivo: Artefatto: resta sul tuo tavolo, pronto. Tap: aggiunge 1 risorsa rossa. Si tappa anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
+- Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
+- Serve a testare: Risorsa rosso in un mazzo di un'altra gilda
+- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta.
+- Regole richieste: type.Item, target.none, effect.produce
+- Preset compatibili: P01-9x7, P01, P01b, P01d, P01e, P01g, P01h, P01i, P01j, P01k, P01l, P01m, P01n, P01o, P02, P02a, P02b, P02c, P03, P03a, P03b, P04, P05, P05a, P06, P07, P01l-copia1
+
+### Yellow ring
+- ID e versione: `n_ring_yellow@v1` — Oggetto — costo 0
+- Testo effettivo: Artefatto: resta sul tuo tavolo, pronto. Tap: aggiunge 1 risorsa gialla. Si tappa anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
+- Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
+- Serve a testare: Risorsa giallo in un mazzo di un'altra gilda
+- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta.
+- Regole richieste: type.Item, target.none, effect.produce
+- Preset compatibili: P01-9x7, P01, P01b, P01d, P01e, P01g, P01h, P01i, P01j, P01k, P01l, P01m, P01n, P01o, P02, P02a, P02b, P02c, P03, P03a, P03b, P04, P05, P05a, P06, P07, P01l-copia1
+
+### Green ring
+- ID e versione: `n_ring_green@v1` — Oggetto — costo 0
+- Testo effettivo: Artefatto: resta sul tuo tavolo, pronto. Tap: aggiunge 1 risorsa verde. Si tappa anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
+- Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
+- Serve a testare: Risorsa verde in un mazzo di un'altra gilda
+- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta.
+- Regole richieste: type.Item, target.none, effect.produce
+- Preset compatibili: P01-9x7, P01, P01b, P01d, P01e, P01g, P01h, P01i, P01j, P01k, P01l, P01m, P01n, P01o, P02, P02a, P02b, P02c, P03, P03a, P03b, P04, P05, P05a, P06, P07, P01l-copia1
+
+### Blue ring
+- ID e versione: `n_ring_blue@v1` — Oggetto — costo 0
+- Testo effettivo: Artefatto: resta sul tuo tavolo, pronto. Tap: aggiunge 1 risorsa blu. Si tappa anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
+- Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
+- Serve a testare: Risorsa blu in un mazzo di un'altra gilda
+- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta.
+- Regole richieste: type.Item, target.none, effect.produce
+- Preset compatibili: P01-9x7, P01, P01b, P01d, P01e, P01g, P01h, P01i, P01j, P01k, P01l, P01m, P01n, P01o, P02, P02a, P02b, P02c, P03, P03a, P03b, P04, P05, P05a, P06, P07, P01l-copia1
+
 ## Gilda rossa
 
 ### Fiaran Rushblood
@@ -997,7 +1055,4 @@ ENTRA: l'avversario scarta una carta a caso.
 - **Mazzo giallo di prova (Rogues)** (`deck_yellow` v1), Guildmaster Dalia Shadowstep: 9× Essenza gialla, 4× Smoke Step (test), 4× Toxic Shiv (test), 4× Polvere accecante (test), 4× Venom Blades (test)
 - **Mazzo giallo con alleati (Rogues)** (`deck_yellow_alleati` v1), Guildmaster Dalia Shadowstep: 9× Essenza gialla, 2× Smoke Step (test), 2× Toxic Shiv (test), 2× Polvere accecante (test), 2× Venom Blades (test), 2× Tagliaborse (test), 2× Lanciacoltelli (test), 2× Guardaspalle (test), 2× Sicario (test)
 - **Mazzo giallo carte nuove (Rogues)** (`deck_yellow_nuove_alleati` v1), Guildmaster Dalia Shadowstep: 10× Essenza gialla, 1× Fogswamps Runner, 1× Deadly Roofdroppers, 1× Rhaltar, the Untamed One, 1× Fogswamps Stalker, 1× Masked Abomination, 1× Thieflings Lead, 1× Gutter Informant, 1× Crippling Lurker, 1× Pickpocketing, 1× Invipoison, 1× Unexpected Comeback, 1× Steely Knife Backstab, 1× Consuming Visions, 1× Obnoxious Volley, 1× Taint, 1× Blinding Powder
-- **Mazzo blu di prova (Wizards) (mio)** (`deck_blue-mio1` v1), Guildmaster Nebros Clearmind: 9× Essenza blu, 4× Blink Step (test), 4× Dardo arcano (test), 4× Gelo (test), 4× Runic Staff (test), 4× Golem runico (test), 4× Apprendista arcano (test)
-- **Mazzo verde di prova (Hunters) (mio)** (`deck_green-mio1` v1), Guildmaster Senya Windseeker: 9× Essenza verde, 4× Field Dressing (test), 4× Regrowth (test), 4× Hunter's Net (test), 4× Hunter's Bow (test), 4× Segugio (test), 4× Arciere dei boschi (test)
-- **Mazzo rosso di prova (Artificers) (mio)** (`deck_red-mio1` v1), Guildmaster Fiaran Rushblood: 9× Essenza rossa, 4× Thermal Surge (test), 4× Furia della Fucina (test), 4× Rincorsa (test), 4× Flame Gauntlet (test), 4× Bombarolo (test), 4× Recluta della Fucina (test)
-- **Mazzo giallo di prova (Rogues) (mio)** (`deck_yellow-mio1` v1), Guildmaster Dalia Shadowstep: 9× Essenza gialla, 4× Smoke Step (test), 4× Toxic Shiv (test), 4× Polvere accecante (test), 4× Venom Blades (test), 4× Tagliaborse (test), 4× Lanciacoltelli (test)
+- **Blu a muzzo** (`deck_blue-mio1` v1), Guildmaster Nebros Clearmind: 2× Tower's Watch, 2× Senet, Hand of the Dean, 1× Ordan, Shield of the Dean, 1× Arknum's Librarian, 1× Vortex Adept, 1× Tower's Mender, 1× Stormcaller Novice, 1× Unexpected Reverse, 1× Frost, 1× Fireball, 1× Dismissal, 1× Blink Step (test), 1× Dardo arcano (test), 1× Gelo (test), 1× Runic Staff (test), 1× Golem runico (test), 1× Apprendista arcano (test), 1× Sentinella di brina (test), 1× Adepta della scintilla (test), 3× Countermove, 2× Time Conundrum, 3× Imponent Recall, 4× Digging in the Tome, 20× Essenza blu, 2× Acyrem, Dragon Keeper of the Tower

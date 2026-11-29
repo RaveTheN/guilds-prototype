@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace Guilds.Core
 {
-    public enum Guild { Red, Blue, Green, Yellow }
+    public enum Guild { Red, Blue, Green, Yellow, Neutral } // Neutral: carte che stanno in ogni mazzo; nel pool, risorse generiche
     public enum CardType { Guildmaster, Resource, Action, Instant, Item, Ally }
     public enum Phase { Setup, Main, Response, Discard, Over, Mulligan, Choice }
 
@@ -53,6 +53,10 @@ namespace Guilds.Core
         public int MoreMax; public string MoreKind;     // bersagli oltre il primo: own | any | seer (una tua unità che vede il primo bersaglio)
         public bool IsAbility => Id != null && Id.Contains(":ability");
         public bool Is(string kind) => Effects.Any(e => e.Kind == kind);
+        /// <summary>Colore che la carta produce quando è sul tavolo e si tappa: la gilda di una carta risorsa, il colore scritto su un anello; null se non ne produce uno fisso.</summary>
+        public Guild? Makes() => Type == CardType.Resource ? Guild : Effects.Where(e => e.Kind == "produce").Select(e => (Guild?)Enum.Parse(typeof(Guild), e.Stat)).FirstOrDefault();
+        /// <summary>Oggetto che resta sul tavolo del giocatore, fra le carte risorsa, invece di essere assegnato a un'unità (anelli, Onyx lotus).</summary>
+        public bool OnTable => Type == CardType.Item && (Is("produce") || Is("anyColors"));
         public string Key => Id + "@v" + Version;
     }
 
@@ -299,7 +303,8 @@ namespace Guilds.Core
             + "effect.modMore effect.double effect.unexhaust effect.destroy effect.bounce effect.draw effect.discard effect.resourceNext effect.damageSquare effect.healSquare "
             + "effect.damageLine effect.dash effect.pickDiscard effect.reanimate effect.drawX effect.volley effect.push effect.doublePool effect.bounceCells effect.swap "
             + "effect.extraTurn effect.counter effect.peek effect.tuck effect.bounceAround effect.addResource "
-            + "effect.damageAdjacent effect.healAdjacent effect.healLos effect.damageOwnGm effect.discardRandom effect.token").Split(' ');
+            + "effect.damageAdjacent effect.healAdjacent effect.healLos effect.damageOwnGm effect.discardRandom effect.token "
+            + "effect.addGeneric effect.returnHand effect.produce effect.anyColors").Split(' ');
     }
 
     /// <summary>Richieste e testo di una carta, ricavati dai dati eseguibili: il testo mostrato non può divergere dalla logica.</summary>
@@ -350,7 +355,7 @@ namespace Guilds.Core
                         + string.Concat(c.Abilities.Select(a => $"\nAbilità ({AbilityCost(a, null)}): " + Effects(a)));
                 case CardType.Resource: return $"Resta in gioco. All'inizio del tuo turno produce 1 risorsa {Names.Guild(c.Guild)}.";
             }
-            return (c.Type == CardType.Instant && !c.IsAbility ? "Istantanea. " : c.Type == CardType.Item ? (c.Target == "none" ? "Oggetto: assegnalo al tuo Guildmaster. " : "Oggetto: assegnalo a una tua unità. ") : "")
+            return (c.Type == CardType.Instant && !c.IsAbility ? "Istantanea. " : c.OnTable ? "Artefatto: resta sul tuo tavolo, pronto. " : c.Type == CardType.Item ? (c.Target == "none" ? "Oggetto: assegnalo al tuo Guildmaster. " : "Oggetto: assegnalo a una tua unità. ") : "")
                 + (c.Keywords.Contains("first") ? "Solo come prima azione che giochi nel turno. " : "") + Effects(c)
                 + (c.Flashback > 0 ? $" Flashback: puoi rigiocarla dagli scarti pagando {c.Flashback} risorse della gilda {Names.Guild(c.Guild)}; poi esce dal gioco." : "");
         }
@@ -393,6 +398,8 @@ namespace Guilds.Core
                 case "discardRandom": return "l'avversario scarta una carta a caso.";
                 case "draw": return e.Amount == 1 ? "pesca una carta." : $"pesca {e.Amount} carte.";
                 case "resourceNext": return $"all'inizio del tuo prossimo turno aggiungi {e.Amount} risorsa.";
+                case "addGeneric": return $"aggiungi {e.Amount} risorsa generica al pool, fino a fine turno (paga solo la parte generica dei costi).";
+                case "returnHand": return "torna in mano al proprietario.";
                 case "token": return "crea in una casella adiacente, a tua scelta, un token 2/1 in mischia con Swift e movimento 2; è sacrificato a fine turno.";
             }
             return e.Kind;
@@ -435,6 +442,8 @@ namespace Guilds.Core
                     case "tuck": parts.Add("Poi metti una carta della tua mano in cima o in fondo al mazzo."); break;
                     case "bounceAround": parts.Add("Questa unità e tutte le unità non Guildmaster adiacenti tornano in mano ai proprietari."); break;
                     case "addResource": parts.Add($"Aggiungi {e.Amount} risorsa."); break;
+                    case "produce": parts.Add($"Tap: aggiunge {e.Amount} risorsa {Names.Guild(c.Makes().Value)}. Si tappa anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno."); break;
+                    case "anyColors": parts.Add($"Tap e sacrificalo: aggiungi {e.Amount} risorse al pool, nei colori che scegli, fino a fine turno."); break;
                     case "modMore":
                         parts.Add(e.Stat == "venomous" ? "Una tua unità che vede il bersaglio ottiene Venomous fino alla fine del prossimo turno." : $"Anche una seconda tua unità in linea di vista ottiene {e.Amount:+#;-#} {StatName(e.Stat)} fino a fine turno."); break;
                     case "damageCross": parts.Add($"Scegli una casella in linea di vista: infligge {e.Amount} danni a tutte le unità in una Croce (quella casella e le 4 adiacenti in orizzontale e verticale)."); break;
@@ -456,11 +465,11 @@ namespace Guilds.Core
 
     public static class Names
     {
-        public static string Guild(Guild g) => g == Core.Guild.Red ? "rossa" : g == Core.Guild.Blue ? "blu" : g == Core.Guild.Green ? "verde" : "gialla";
+        public static string Guild(Guild g) => g == Core.Guild.Neutral ? "neutra" : g == Core.Guild.Red ? "rossa" : g == Core.Guild.Blue ? "blu" : g == Core.Guild.Green ? "verde" : "gialla";
         /// <summary>Sigla testuale del simbolo; l'immagine sta in data/art/symbols/&lt;SymbolId&gt;.png.</summary>
-        public static string Symbol(Guild g, Preset p) => g == Core.Guild.Red ? "[Bomba]" : g == Core.Guild.Blue ? "[Fiamma]" : g == Core.Guild.Green ? "[Arco]"
+        public static string Symbol(Guild g, Preset p) => g == Core.Guild.Neutral ? "[Neutra]" : g == Core.Guild.Red ? "[Bomba]" : g == Core.Guild.Blue ? "[Fiamma]" : g == Core.Guild.Green ? "[Arco]"
             : (p != null && p.C("yellowSymbol") == "pugnale" ? "[Pugnale]" : "[Stivale]");
-        public static string SymbolId(Guild g, Preset p) => g == Core.Guild.Red ? "red_bomb" : g == Core.Guild.Blue ? "blue_flame" : g == Core.Guild.Green ? "green_bow"
+        public static string SymbolId(Guild g, Preset p) => g == Core.Guild.Neutral ? "neutral" : g == Core.Guild.Red ? "red_bomb" : g == Core.Guild.Blue ? "blue_flame" : g == Core.Guild.Green ? "green_bow"
             : (p != null && p.C("yellowSymbol") == "pugnale" ? "yellow_dagger" : "yellow_boot");
         public static string Role(string r) => r == "knight" ? "Cavallo" : r == "bishop" ? "Alfiere" : r == "rook" ? "Torre" : r == "queen" ? "Regina" : r == "king" ? "Re" : r == "queenknight" ? "Regina + Cavallo" : r == "steps" ? "3 passi" : "Pedone";
         public static string Type(CardType t) => t == CardType.Ally ? "Alleato" : t == CardType.Guildmaster ? "Guildmaster" : t == CardType.Resource ? "Risorsa" : t == CardType.Action ? "Azione"

@@ -237,6 +237,19 @@ for g, cards in G.items():
         id=f"deck_{g.lower()}_alleati", name=f"Mazzo {names[g][0]} con alleati ({names[g][1]})", version=1, guildmaster=cards[0]["id"],
         cards=[dict(card=cards[1]["id"], count=9)] + [dict(card=c["id"], count=2) for c in cards[2:6]] + [dict(card=c["id"], count=2) for c in cards[6:]]))
 
+# ---------- carte neutre del foglio «Neutral» (29 nov 2026): stanno in ogni mazzo e costano solo risorse generiche ----------
+NSRC = ("fonte esistente", "Cards - new version.xlsx, foglio Neutral")
+RING = ("Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, "
+        "e si tappa lui, anche da solo quando si paga una carta.")
+dump(root / "cards" / "neutral.json", [
+    card("n_lane_runner", "Lane Runner", "Neutral", "Ally", 0, 1, origin=NSRC, tests="Risorsa generica all'ingresso e ritorno in mano quando è distrutta",
+         why="Valori del foglio. «Add {1}» (notazione dei fogli precedenti) = 1 risorsa generica nel pool, subito. Nei fogli precedenti era una carta gialla (D56).",
+         attack=1, health=2, range="melee", role="pawn", keywords=["swift"], enters=fx(("addGeneric", 1)), destroyed=fx(("returnHand", 0))),
+    card("n_onyx_lotus", "Onyx lotus", "Neutral", "Item", 0, 0, "none", [("anyColors", 3)], NSRC, "Risorse in colori scelti dal giocatore, una volta sola",
+         "Costo e testo del foglio. Resta sul tavolo finché non lo sacrifichi; i tre colori si scelgono in quel momento (D58)."),
+] + [card(f"n_ring_{g.lower()}", f"{g} ring", "Neutral", "Item", 0, 0, "none", [("produce", 1, g)], NSRC, f"Risorsa {names[g][0]} in un mazzo di un'altra gilda", RING)
+     for g in ("Red", "Yellow", "Green", "Blue")])
+
 HYP = [
     "H1 Carte risorsa: una per turno; restano in gioco sul tavolo; si TAPPANO per pagare 1 risorsa del loro colore e si stappano all'inizio del proprio turno. Entrano stappate e producono subito (deciso il 14 nov; parametro per provarle tappate). Quelle rimaste pronte servono per istantanee e abilità nel turno avversario. 9 per mazzo.",
     "H2 Le carte risorsa non sono unità, non passano dalla pila e non possono essere attaccate.",

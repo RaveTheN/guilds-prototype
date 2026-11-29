@@ -1,36 +1,108 @@
 ﻿{
   "id": "deck_blue-mio1",
-  "name": "Mazzo blu di prova (Wizards) (mio)",
+  "name": "Blu a muzzo",
   "guildmaster": "gm_nebros",
   "version": 1,
   "cards": [
     {
-      "card": "res_blue",
-      "count": 9
+      "card": "b_towers_watch",
+      "count": 2
+    },
+    {
+      "card": "b_senet",
+      "count": 2
+    },
+    {
+      "card": "b_ordan",
+      "count": 1
+    },
+    {
+      "card": "b_arknums_librarian",
+      "count": 1
+    },
+    {
+      "card": "b_vortex_adept",
+      "count": 1
+    },
+    {
+      "card": "b_towers_mender",
+      "count": 1
+    },
+    {
+      "card": "b_stormcaller_novice",
+      "count": 1
+    },
+    {
+      "card": "b_unexpected_reverse",
+      "count": 1
+    },
+    {
+      "card": "b_frost2",
+      "count": 1
+    },
+    {
+      "card": "b_fireball",
+      "count": 1
+    },
+    {
+      "card": "b_dismissal",
+      "count": 1
     },
     {
       "card": "b_blink_step",
-      "count": 4
+      "count": 1
     },
     {
       "card": "b_arcane_dart",
-      "count": 4
+      "count": 1
     },
     {
       "card": "b_frost",
-      "count": 4
+      "count": 1
     },
     {
       "card": "b_runic_staff",
-      "count": 4
+      "count": 1
     },
     {
       "card": "b_rune_golem",
-      "count": 4
+      "count": 1
     },
     {
       "card": "b_apprentice",
+      "count": 1
+    },
+    {
+      "card": "b_frost_sentinel",
+      "count": 1
+    },
+    {
+      "card": "b_spark_adept",
+      "count": 1
+    },
+    {
+      "card": "b_countermove",
+      "count": 3
+    },
+    {
+      "card": "b_time_conundrum",
+      "count": 2
+    },
+    {
+      "card": "b_imponent_recall",
+      "count": 3
+    },
+    {
+      "card": "b_digging_in_the_tome",
       "count": 4
+    },
+    {
+      "card": "res_blue",
+      "count": 20
+    },
+    {
+      "card": "b_acyrem",
+      "count": 2
     }
   ]
 }

@@ -245,7 +245,7 @@ namespace Guilds.Unity
             for (int i = 0; i < u.Items.Count; i++) DrawSmallCard(new Rect(r.x + 8 + i * Mathf.Min(48, (r.width - 70) / Mathf.Max(1, u.Items.Count - 1 + 0.01f)), y, 56, 76), g.Def(u.Items[i]), false);
             y += 82;
             int ready = p.Resources.Count(x => !x.Tapped);
-            G.Label(new Rect(r.x + 8, y, r.width - 12, 20), $"Carte risorsa: {p.Resources.Count} (pronte {ready}) · T = tappa", tiny); y += 22;
+            G.Label(new Rect(r.x + 8, y, r.width - 12, 20), $"Risorse e artefatti: {p.Resources.Count} (pronti {ready}) · T = tappa", tiny); y += 22;
             bool bld = g.Preset.C("buildings") == "si";
             // tappare a mano una carta risorsa mette la risorsa nel pool fino a fine turno (serve, per esempio, a Chromatic Doubling)
             bool canTap = g.Actor == pl && pl != Ai && HandVisible(pl) && (g.Phase == Phase.Main || g.Phase == Phase.Response);
@@ -470,6 +470,7 @@ namespace Guilds.Unity
                 hint = ch.Kind == "discard" ? $"{cn}: clicca {ch.Count} carte della tua mano da SCARTARE, poi conferma."
                     : ch.Kind == "pick" ? $"{cn}: questa è la mano di G{2 - me}. Clicca la carta che deve scartare, poi conferma."
                     : ch.Kind == "tuck" ? $"{cn}: clicca una carta della tua mano da rimettere nel mazzo, poi scegli se in cima o in fondo."
+                    : ch.Kind == "colors" ? $"{cn}: clicca {ch.Count} carte risorsa, una per ogni risorsa da aggiungere al pool (anche dello stesso colore), poi conferma."
                     : $"{cn}: queste sono le prime carte del tuo mazzo. Clicca quella da prendere in mano; le altre vanno in fondo al mazzo.";
                 GUI.enabled = mullSel.Count == ch.Count;
                 if (ch.Kind == "tuck")
