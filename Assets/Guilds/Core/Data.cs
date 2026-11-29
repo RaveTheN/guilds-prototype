@@ -26,7 +26,7 @@ namespace Guilds.Core
 
     public class Repo
     {
-        public const string PrototypeVersion = "0.15.0 (M5)";
+        public const string PrototypeVersion = "0.15.1 (M5)";
         public string Root;
         public Dictionary<string, List<CardDef>> CardVersions = new Dictionary<string, List<CardDef>>();
         public List<DeckDef> Decks = new List<DeckDef>();
@@ -98,7 +98,7 @@ namespace Guilds.Core
                 if (c.Type == CardType.Guildmaster) err.Add($"«{c.Name}»: il Guildmaster non sta nel mazzo.");
                 if (c.Keywords.Contains("token")) err.Add($"«{c.Name}» è un token: non sta nel mazzo.");
                 if (c.Type != CardType.Resource && e.Count > p.N("maxCopies")) err.Add($"«{c.Name}»: {e.Count} copie, massimo {p.N("maxCopies")} (F1-05).");
-                if (gm != null && c.Guild != gm.Guild) err.Add($"«{c.Name}» non è della gilda del Guildmaster (F3-02, ipotesi H16).");
+                if (gm != null && c.Guild != gm.Guild && p.C("deckGuilds") != "tutte") err.Add($"«{c.Name}» non è della gilda del Guildmaster (F3-02, ipotesi H16).");
             }
             return err;
         }

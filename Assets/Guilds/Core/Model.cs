@@ -256,12 +256,15 @@ namespace Guilds.Core
             Num("resourcesPerTurn", "Carte risorsa giocabili a turno (H1)", 1, 1, 3),
             Num("moveMax", "Movimento massimo base (minimo sempre 1, F3-04)", 3, 1, 6),
             Num("deckMin", "Carte minime nel mazzo", 25, 5, 60), Num("maxCopies", "Copie massime per carta (risorse escluse, H14)", 4, 1, 9),
+            Ch("deckGuilds", "Gilde delle carte nel mazzo", "Opzione di test. Una carta si paga comunque con almeno una risorsa della sua gilda: nel mazzo servono anche le carte risorsa di quel colore. Con le risorse fuori dal mazzo arrivano solo quelle della gilda del Guildmaster.",
+                ("gilda", "Solo la gilda del Guildmaster (H16)", null),
+                ("tutte", "Carte di ogni gilda (test)", null)),
         };
 
         /// <summary>Temi in cui la schermata di configurazione raggruppa le regole, nell'ordine in cui le mostra. Ogni parametro sta in un solo tema.</summary>
         public static readonly (string Name, string[] Keys)[] Groups =
         {
-            ("Preparazione, mano e mazzo", new[] { "start", "mulligan", "handStart", "handLimit", "drawPerTurn", "skipFirstDraw", "deckOut", "deckMin", "maxCopies" }),
+            ("Preparazione, mano e mazzo", new[] { "start", "mulligan", "handStart", "handLimit", "drawPerTurn", "skipFirstDraw", "deckOut", "deckMin", "maxCopies", "deckGuilds" }),
             ("Movimento", new[] { "mandatoryMove", "obligation", "stayMove", "moveStyle", "gmRole", "moveMax" }),
             ("Combattimento", new[] { "attackNoMove", "adjacency", "attackProfile", "assault", "recheck" }),
             ("Risposte e abilità", new[] { "dodge", "dodgeOnlyVsAttack", "gmAbilities" }),

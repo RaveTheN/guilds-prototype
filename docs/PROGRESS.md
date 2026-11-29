@@ -180,6 +180,16 @@ Richiesta di Peppe: leggere `Cards -  new version.xlsx` (OneDrive, fuori dal rep
 
 Verifica: `dotnet test tests` 98 su 98 (`tests/NewCardsTests.cs`: ogni meccanica almeno una volta, 21 partite simulate coi mazzi nuovi, una con mazzi da 60). Gli script dell'interfaccia compilano contro le librerie di Unity 6000.3.10f1; **non eseguiti in Unity**: la pagina dei mazzi, i pulsanti nuovi e la leggibilità dei testi lunghi sulle carte sono da verificare a schermo. Le domande D48–D55 sono chiuse in `docs/OPEN_QUESTIONS.md`.
 
+## Scelta del mazzo da un elenco e mazzi con carte di ogni gilda (29 nov 2026, v0.15.1)
+Richiesta di Peppe: il clic che scorreva i mazzi uno alla volta è troppo grossolano ora che i mazzi sono tanti; in più una spunta di test per costruire mazzi con carte di ogni gilda.
+
+- **Scelta del mazzo**: nella configurazione i pulsanti G1 e G2 aprono un elenco di tutti i mazzi (ordinati per gilda del Guildmaster, i tuoi marcati «[tuo]», quelli non validi per il preset segnati in rosso); un clic sulla riga sceglie. Coi mazzi ottimizzati l'elenco ha una riga per Guildmaster. L'elenco prende il posto del resto della colonna finché è aperto.
+- **Carte di ogni gilda (test)**: regola nuova del preset, «Gilde delle carte nel mazzo» (`deckGuilds`: `gilda`, default, oppure `tutte`), nel gruppo «Preparazione, mano e mazzo». La stessa regola si accende con la spunta «Test: carte di ogni gilda nei mazzi» in alto a destra nella pagina dei mazzi. Accesa, l'editor mostra le carte di tutte le gilde (prima quelle del Guildmaster, le altre con l'etichetta della gilda) e il mazzo è valido. Spenta, un mazzo misto resta salvato ma è «non valido per questo preset»; le sue carte di altre gilde restano visibili nell'editor per poterle togliere.
+- Sta nel preset, non in un interruttore a parte, perché così la validazione la conosce e il resoconto della partita la registra.
+- **Limiti**: una carta si paga sempre con almeno una risorsa della sua gilda, quindi nel mazzo misto vanno messe anche le carte risorsa di quel colore; con le risorse fuori dal mazzo («fisse», «crescente») arrivano solo quelle della gilda del Guildmaster e le carte delle altre gilde non si pagano. «Riempi da solo» e i mazzi ottimizzati usano ancora solo la gilda del Guildmaster.
+
+Verifica: `dotnet test tests` 99 su 99 (test nuovo: mazzo misto non valido di base, valido con la regola, partita simulata fino alla fine, carta blu pagata solo con una risorsa blu). L'interfaccia compila contro le librerie di Unity; **elenco e spunta non visti a schermo**.
+
 ## Che cosa funziona
 - Logica in `Assets/Guilds/Core` (assembly con `noEngineReferences`), compilata anche da `core/Guilds.Core.csproj`.
 - Preset di base: la famiglia **P01** (duello dei Guildmaster e le sue varianti) e i preset delle evoluzioni **P02–P07** elencati sopra.

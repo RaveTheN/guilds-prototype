@@ -28,11 +28,34 @@ namespace Guilds.Unity
             }
         }
 
+        // ---------- elenco da cui scegliere il mazzo di G1 o di G2 (prima un clic li scorreva uno alla volta) ----------
+        int pickDeck = -1; Vector2 pickScroll;
+        void DeckPickGUI(Rect r)
+        {
+            // coi mazzi ottimizzati conta solo il Guildmaster: una riga per Guildmaster
+            var rows = (optimized ? Repo.Decks.GroupBy(d => d.Guildmaster).Select(g => g.First()) : Repo.Decks).OrderBy(d => Repo.AnyVersion(d.Guildmaster)?.Guild).ToList();
+            G.Label(new Rect(r.x, r.y, r.width, 28), (optimized ? "Guildmaster" : "Mazzo") + $" di G{pickDeck + 1}: clicca una riga", bold);
+            pickScroll = G.BeginScrollView(new Rect(r.x, r.y + 32, r.width, r.height - 32), pickScroll, new Rect(0, 0, r.width - 24, rows.Count * 40));
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var dk = rows[i]; var gm = Repo.AnyVersion(dk.Guildmaster);
+                string text = optimized ? (gm == null ? dk.Guildmaster : $"{gm.Name} — gilda {Names.Guild(gm.Guild)}")
+                    : (Repo.IsUserDeck(dk) ? "<color=#ffe060>[tuo]</color> " : "") + $"{dk.Name} — {gm?.Name}, {dk.Cards.Sum(e => e.Count)} carte" + (Repo.ValidateDeck(dk, preset).Count == 0 ? "" : " <color=#ff9090>(non valido per questo preset)</color>");
+                var oc = GUI.color; if (dk.Guildmaster == decks[pickDeck].Guildmaster && (optimized || dk == decks[pickDeck])) GUI.color = new Color(0.6f, 1, 0.6f);
+                bool hit = G.Button(new Rect(0, i * 40, r.width - 26, 36), text, wrapBtn); GUI.color = oc;
+                if (hit) { decks[pickDeck] = dk; pickDeck = -1; break; }
+            }
+            G.EndScrollView();
+        }
+
         // ---------- pagina dei mazzi, a tutto schermo: crea, modifica, elimina, assegna. I mazzi dell'utente stanno in data/decks/user ----------
         DeckDef editDeck; Vector2 editScroll; bool deckPage; CardDef deckPeek;
         void DeckPageGUI()
         {
             G.Label(new Rect(20, 56, 1000, 30), "Mazzi: crea, modifica, elimina, assegna a G1 e a G2", bold);
+            // spunta di test: è una regola del preset («Gilde delle carte nel mazzo»), così la partita la registra e la validazione la conosce
+            bool all = preset.C("deckGuilds") == "tutte";
+            if (G.Toggle(new Rect(W - 560, 60, 540, 28), all, "Test: carte di ogni gilda nei mazzi") != all) Editable().Choices["deckGuilds"] = all ? "gilda" : "tutte";
             if (G.Button(new Rect(W - 320, 10, 300, 40), "Torna alla configurazione")) { deckPage = false; editDeck = null; deckPeek = null; return; }
             float pw = deckPeek != null ? 380 : 0; // a destra, la carta aperta col «?»
             DeckEditorGUI(new Rect(20, 92, W - 40 - pw, H - 104), W - 40 - pw);
@@ -86,7 +109,11 @@ namespace Guilds.Unity
             G.Label(new Rect(ir.x, ir.y, 70, 30), "Nome", small); editDeck.Name = G.TextField(new Rect(ir.x + 70, ir.y, Mathf.Min(460, cw - 70), 30), editDeck.Name);
             int total = editDeck.Cards.Sum(e => e.Count), nRes = editDeck.Cards.Where(e => Repo.AnyVersion(e.Card)?.Type == CardType.Resource).Sum(e => e.Count), nAlly = editDeck.Cards.Where(e => Repo.AnyVersion(e.Card)?.Type == CardType.Ally).Sum(e => e.Count);
             G.Label(new Rect(ir.x, ir.y + 34, cw, 24), $"{editDeck.Id} — Guildmaster {gm.Name} — {total} carte: {nRes} risorse, {nAlly} alleati, {total - nRes - nAlly} altre (minimo {preset.N("deckMin")}, massimo {preset.N("maxCopies")} copie, risorse escluse)", small);
-            var pool = Repo.CardVersions.Keys.Select(Repo.AnyVersion).Where(c => c.Guild == gm.Guild && c.Type != CardType.Guildmaster && !c.Keywords.Contains("token")).ToList();
+            // con la regola di test «carte di ogni gilda» si vedono tutte le carte, quelle della gilda del Guildmaster per prime;
+            // le carte di un'altra gilda già nel mazzo si vedono sempre, altrimenti non si potrebbero togliere
+            bool all = preset.C("deckGuilds") == "tutte";
+            var pool = Repo.CardVersions.Keys.Select(Repo.AnyVersion).Where(c => c.Type != CardType.Guildmaster && !c.Keywords.Contains("token") && (all || c.Guild == gm.Guild || editDeck.Cards.Any(e => e.Card == c.Id)))
+                .OrderBy(c => c.Guild != gm.Guild).ThenBy(c => c.Guild).ToList();
             var list = new Rect(ir.x, ir.y + 62, cw, ir.height - 62 - 150);
             editScroll = G.BeginScrollView(list, editScroll, new Rect(0, 0, cw - 24, pool.Count * 34));
             for (int i = 0; i < pool.Count; i++)
@@ -94,7 +121,7 @@ namespace Guilds.Unity
                 var c = pool[i]; int n = editDeck.Cards.FirstOrDefault(e => e.Card == c.Id)?.Count ?? 0; float ry = i * 34;
                 if (i % 2 == 1) Fill(new Rect(0, ry, cw - 24, 34), new Color(0.15f, 0.15f, 0.17f));
                 bool ok = Repo.Card(c.Id, preset) != null;
-                G.Label(new Rect(4, ry + 4, cw - 190, 28), (ok ? "" : "<color=#ff9090>") + $"{c.Name} — {Names.Type(c.Type)}, costo {CardRules.Cost(c, preset)}" + (ok ? "" : " — non compatibile con questo preset</color>"), small);
+                G.Label(new Rect(4, ry + 4, cw - 190, 28), (ok ? "" : "<color=#ff9090>") + (c.Guild == gm.Guild ? "" : $"[gilda {Names.Guild(c.Guild)}] ") + $"{c.Name} — {Names.Type(c.Type)}, costo {CardRules.Cost(c, preset)}" + (ok ? "" : " — non compatibile con questo preset</color>"), small);
                 int set = n;
                 GUI.enabled = n > 0; if (G.Button(new Rect(cw - 170, ry + 3, 36, 28), "−")) set = n - 1;
                 GUI.enabled = true; G.Label(new Rect(cw - 124, ry + 4, 40, 28), n.ToString(), bold);
@@ -254,15 +281,13 @@ namespace Guilds.Unity
             for (int i = 0; i < 2; i++)
             {
                 G.Label(new Rect(x, 92 + i * 40, 40, 30), $"G{i + 1}", bold);
-                if (G.Button(new Rect(x + 44, 92 + i * 40, Mathf.Min(460, cw - 44), 34), randomDecks ? "estratto a caso all'avvio" : optimized ? Eff(i).Name + "  (clic per cambiare gilda)" : decks[i].Name + "  (clic per cambiare)") && !randomDecks)
-                {   // con i mazzi ottimizzati conta solo il Guildmaster: si passa al prossimo mazzo con un Guildmaster diverso
-                    string gmNow = decks[i].Guildmaster; int k = Repo.Decks.IndexOf(decks[i]);
-                    do k = (k + 1) % Repo.Decks.Count; while (optimized && Repo.Decks[k].Guildmaster == gmNow && Repo.Decks[k] != decks[i]);
-                    decks[i] = Repo.Decks[k];
-                }
+                if (G.Button(new Rect(x + 44, 92 + i * 40, Mathf.Min(460, cw - 44), 34), randomDecks ? "estratto a caso all'avvio" : Eff(i).Name + (pickDeck == i ? "  (chiudi l'elenco)" : "  (clic per scegliere)")) && !randomDecks)
+                    pickDeck = pickDeck == i ? -1 : i;
             }
             optimized = G.Toggle(new Rect(x + 44 + Mathf.Min(460, cw - 44) + 12, 135, 300, 28), optimized, "Mazzi ottimizzati per il preset");
             randomDecks = G.Toggle(new Rect(x + 44 + Mathf.Min(460, cw - 44) + 12, 95, 260, 28), randomDecks, "Mazzi casuali all'avvio");
+            if (randomDecks) pickDeck = -1;
+            if (pickDeck >= 0) { DeckPickGUI(new Rect(x, 176, cw, H - 190)); return; } // l'elenco prende il posto del resto della colonna: sotto non resta niente da cliccare per sbaglio
             G.Label(new Rect(x, 176, 60, 30), "Seed", lbl);
             seedText = G.TextField(new Rect(x + 60, 176, 140, 30), seedText ?? seed.ToString());
             if (int.TryParse(seedText, out int sd)) seed = sd;
@@ -286,7 +311,7 @@ namespace Guilds.Unity
                 .Concat(deckChanges.Select(s => "<color=#9fd0ff>Cambio: " + s + "</color>")));
             if (errors.Count == 0) msg += "\n<color=#9fd0ff>Mazzi validi per questo preset.</color>";
             G.Label(new Rect(x + 250, 280, cw - 250, 116), msg, tiny);
-            // i pulsanti G1 e G2 qui sopra scorrono tutti i mazzi, compresi quelli salvati; la pagina dei mazzi serve a crearli e modificarli
+            // i pulsanti G1 e G2 qui sopra aprono l'elenco di tutti i mazzi, compresi quelli salvati; la pagina dei mazzi serve a crearli e modificarli
             if (G.Button(new Rect(x, 350, 240, 42), "PAGINA DEI MAZZI\ncrea, modifica, elimina", smallBtn)) { deckPage = true; deleteAsk = null; return; }
 
             string[] tabs = { "Tutte le regole", "Mazzi e carte" };

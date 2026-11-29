@@ -1,6 +1,6 @@
 # Resoconto partita — Guilds prototipo
 
-- Versione prototipo: 0.15.0 (M5)
+- Versione prototipo: 0.15.1 (M5)
 - Preset: P01e — Duello — movimento facoltativo (clone di P01) — TEST PARZIALE
 - Mappa: mappa_8x8 (originale)
 - Simbolo gilda gialla: stivale
@@ -82,6 +82,7 @@
 - Movimento massimo base (minimo sempre 1, F3-04): 3
 - Carte minime nel mazzo: 25
 - Copie massime per carta (risorse escluse, H14): 4
+- Gilde delle carte nel mazzo: gilda
 
 ## Mazzi e carte (pescate / giocate)
 

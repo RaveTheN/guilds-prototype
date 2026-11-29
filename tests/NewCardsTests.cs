@@ -576,6 +576,24 @@ public class NewCardsTests
         Directory.Delete(tmp, true);
     }
 
+    [Fact]
+    public void Mazzi_con_carte_di_ogni_gilda_solo_con_la_regola_di_test()
+    {
+        var p = Json.Clone(R.PresetById("P02")); var d = Json.Clone(R.Deck(RN));
+        d.Cards.Add(new DeckEntry { Card = "b_towers_watch", Count = 2 }); d.Cards.Add(new DeckEntry { Card = "res_blue", Count = 4 });
+        Assert.Equal(2, R.ValidateDeck(d, p).Count(e => e.Contains("non è della gilda")));   // di base no (H16)
+        p.Choices["deckGuilds"] = "tutte";
+        Assert.Empty(R.ValidateDeck(d, p));
+        Assert.Equal(Phase.Over, Bot.Play(R.NewGame(p, d, R.Deck(GN), 3), 3).Phase);
+        // un Guildmaster rosso paga una carta blu solo con una risorsa blu
+        Game g; int seed = 1; do g = R.NewGame(p, d, R.Deck(GN), seed++); while (g.FirstPlayer != 0);
+        while (g.Phase == Phase.Mulligan) Assert.Null(g.Mulligan(g.Actor, new List<int>()));
+        while (g.Phase == Phase.Setup) Assert.Null(g.ChooseStart(g.Actor, g.StartOptions(g.Actor)[0]));
+        var pl = g.Players[0]; pl.Hand = new List<string> { "b_towers_watch" }; pl.Pool[Guild.Red] = 9;
+        Assert.Contains("Risorse insufficienti", g.WhyNotPlay(0, 0));
+        pl.Pool[Guild.Blue] = 1; Assert.Null(g.WhyNotPlay(0, 0));
+    }
+
     // ---------- partite complete coi mazzi nuovi: il giocatore automatico usa carte, abilità e scelte senza bloccarsi ----------
     [Theory]
     [InlineData("P02", RN, GN)]
