@@ -12,7 +12,7 @@
   "originKind": "fonte esistente",
   "originSource": "Cards - new version.xlsx, foglio Neutral",
   "tests": "Risorsa generica all'ingresso e ritorno in mano quando è distrutta",
-  "rationale": "Valori del foglio. «Add {1}» (notazione dei fogli precedenti) = 1 risorsa generica nel pool, subito. Nei fogli precedenti era una carta gialla (D56).",
+  "rationale": "Valori del foglio. «Add {1}» (notazione dei fogli precedenti) = 1 risorsa generica nel pool, subito. Neutra e letta così: confermato da Peppe il 29 nov 2026.",
   "attack": 1,
   "health": 2,
   "range": "melee",
@@ -51,7 +51,7 @@
   "originKind": "fonte esistente",
   "originSource": "Cards - new version.xlsx, foglio Neutral",
   "tests": "Risorse in colori scelti dal giocatore, una volta sola",
-  "rationale": "Costo e testo del foglio. Resta sul tavolo finché non lo sacrifichi; i tre colori si scelgono in quel momento (D58)."
+  "rationale": "Costo e testo del foglio. Resta sul tavolo finché non lo sacrifichi, anche nel turno in cui entra; i tre colori si scelgono in quel momento (confermato da Peppe il 29 nov 2026)."
  },
  {
   "id": "n_ring_red",
@@ -72,7 +72,10 @@
   "originKind": "fonte esistente",
   "originSource": "Cards - new version.xlsx, foglio Neutral",
   "tests": "Risorsa rosso in un mazzo di un'altra gilda",
-  "rationale": "Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta."
+  "rationale": "Costo e testo del foglio («Artifact - attachment»). Decisione di Peppe del 29 nov 2026: va assegnato al Guildmaster ed è Unique. Si tappa l'anello, non il Guildmaster (D60, stessa data), anche da solo quando si paga una carta.",
+  "keywords": [
+   "unique"
+  ]
  },
  {
   "id": "n_ring_yellow",
@@ -93,7 +96,10 @@
   "originKind": "fonte esistente",
   "originSource": "Cards - new version.xlsx, foglio Neutral",
   "tests": "Risorsa giallo in un mazzo di un'altra gilda",
-  "rationale": "Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta."
+  "rationale": "Costo e testo del foglio («Artifact - attachment»). Decisione di Peppe del 29 nov 2026: va assegnato al Guildmaster ed è Unique. Si tappa l'anello, non il Guildmaster (D60, stessa data), anche da solo quando si paga una carta.",
+  "keywords": [
+   "unique"
+  ]
  },
  {
   "id": "n_ring_green",
@@ -114,7 +120,10 @@
   "originKind": "fonte esistente",
   "originSource": "Cards - new version.xlsx, foglio Neutral",
   "tests": "Risorsa verde in un mazzo di un'altra gilda",
-  "rationale": "Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta."
+  "rationale": "Costo e testo del foglio («Artifact - attachment»). Decisione di Peppe del 29 nov 2026: va assegnato al Guildmaster ed è Unique. Si tappa l'anello, non il Guildmaster (D60, stessa data), anche da solo quando si paga una carta.",
+  "keywords": [
+   "unique"
+  ]
  },
  {
   "id": "n_ring_blue",
@@ -135,6 +144,9 @@
   "originKind": "fonte esistente",
   "originSource": "Cards - new version.xlsx, foglio Neutral",
   "tests": "Risorsa blu in un mazzo di un'altra gilda",
-  "rationale": "Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta."
+  "rationale": "Costo e testo del foglio («Artifact - attachment»). Decisione di Peppe del 29 nov 2026: va assegnato al Guildmaster ed è Unique. Si tappa l'anello, non il Guildmaster (D60, stessa data), anche da solo quando si paga una carta.",
+  "keywords": [
+   "unique"
+  ]
  }
 ]

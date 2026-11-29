@@ -47,13 +47,14 @@
 - **D47 — Sostituzione con lo stesso nome.** La pedina sostituita resta nella sua casella (non si sceglie una casella di evocazione) e mantiene lo stato tappata/stappata. Corretto?
 
 
-- **D56 — Unità del foglio Neutral.** Il foglio ha due unità: Fogswamps Runner, identica a quella gialla già in gioco (non l'ho duplicata), e Lane Runner, che nei fogli precedenti era gialla (l'ho fatta neutra). Sono neutre davvero, o sono righe rimaste dal foglio dei Rogues?
-- **D57 — Anelli («Artifact - attachment»).** Oggi restano sul tavolo di chi li gioca e si tappano loro, come una carta risorsa a costo 0. Vanno invece assegnati a un'unità? A quali (anche al Guildmaster)? Si perdono quando l'unità lascia il gioco? E «Tap» tappa l'anello o l'unità?
-- **D58 — Onyx lotus.** Oggi si può sacrificare nel turno stesso in cui entra, anche in risposta, e i tre colori si scelgono in quel momento. Corretto?
-- **D59 — Lane Runner.** «Add {1} to your resources» letto come 1 risorsa generica nel pool, subito, persa a fine turno. «DIES»: torna in mano ogni volta che è sconfitto; non torna se è rimosso dal gioco. Corretto?
 
 
 ## Risolte
+- **D60** → «Tap» tappa l'anello, non il Guildmaster, che resta libero di muovere e attaccare. 29 nov 2026.
+- **D56** → Fogswamps Runner è gialla (quella già in gioco), Lane Runner è neutra. 29 nov 2026.
+- **D57** → gli anelli vanno assegnati al Guildmaster e sono Unique (uno per colore per giocatore). 29 nov 2026.
+- **D58** → sì: l'Onyx lotus si può sacrificare nel turno in cui entra, anche in risposta, e i colori si scelgono in quel momento. 29 nov 2026.
+- **D59** → corretto: Lane Runner aggiunge 1 risorsa generica subito, persa a fine turno; sconfitto torna in mano, non se è rimosso dal gioco. 29 nov 2026.
 - **D55** → no: chi difende a distanza non restituisce i danni nemmeno quando un'unità con Flying lo attacca in mischia; chi difende in mischia e a contatto sì. Resta la regola di sempre. 28 nov 2026.
 - **D48** → va bene così; un mostro sconfitto è rimpiazzato dal prossimo del mazzo, sulla stessa casella (ora è il default). 28 nov 2026.
 - **D49** → Flying non dà immunità ai danni: la possono attaccare solo unità che volano o a distanza; attaccata no, ma chi è in mischia le restituisce i danni se è lei ad attaccarlo da vicino. 28 nov 2026.

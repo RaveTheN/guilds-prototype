@@ -243,7 +243,7 @@ namespace Guilds.Unity
                 var rows = new[]
                 {
                     g.Players[p].Resources.Select(r => (Id: r.CardId, r.Tapped, Piece: (string)null)).ToList(),
-                    g.Gm(p).Items.Select(id => (Id: id, Tapped: false, Piece: (string)null)).ToList(),
+                    g.Gm(p).Items.Select(id => (Id: id, Tapped: g.Players[pl].TappedItems.Contains(id), Piece: (string)null)).ToList(),
                     // la carta di un alleato in gioco resta sul tavolo; col pezzo degli scacchi sopra, lo stesso che fa da pedina
                     g.Units.Where(u => u.Id >= 2 && u.Owner == pl && u.Placed).Select(u => (Id: u.CardId, u.Tapped, Piece: PieceOf(g, u))).ToList(),
                 };

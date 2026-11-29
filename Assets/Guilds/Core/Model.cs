@@ -55,8 +55,8 @@ namespace Guilds.Core
         public bool Is(string kind) => Effects.Any(e => e.Kind == kind);
         /// <summary>Colore che la carta produce quando è sul tavolo e si tappa: la gilda di una carta risorsa, il colore scritto su un anello; null se non ne produce uno fisso.</summary>
         public Guild? Makes() => Type == CardType.Resource ? Guild : Effects.Where(e => e.Kind == "produce").Select(e => (Guild?)Enum.Parse(typeof(Guild), e.Stat)).FirstOrDefault();
-        /// <summary>Oggetto che resta sul tavolo del giocatore, fra le carte risorsa, invece di essere assegnato a un'unità (anelli, Onyx lotus).</summary>
-        public bool OnTable => Type == CardType.Item && (Is("produce") || Is("anyColors"));
+        /// <summary>Oggetto che resta sul tavolo del giocatore, fra le carte risorsa, invece di essere assegnato a un'unità (Onyx lotus).</summary>
+        public bool OnTable => Type == CardType.Item && Is("anyColors");
         public string Key => Id + "@v" + Version;
     }
 
@@ -355,7 +355,7 @@ namespace Guilds.Core
                         + string.Concat(c.Abilities.Select(a => $"\nAbilità ({AbilityCost(a, null)}): " + Effects(a)));
                 case CardType.Resource: return $"Resta in gioco. All'inizio del tuo turno produce 1 risorsa {Names.Guild(c.Guild)}.";
             }
-            return (c.Type == CardType.Instant && !c.IsAbility ? "Istantanea. " : c.OnTable ? "Artefatto: resta sul tuo tavolo, pronto. " : c.Type == CardType.Item ? (c.Target == "none" ? "Oggetto: assegnalo al tuo Guildmaster. " : "Oggetto: assegnalo a una tua unità. ") : "")
+            return (c.Type == CardType.Instant && !c.IsAbility ? "Istantanea. " : c.OnTable ? "Artefatto: resta sul tuo tavolo, pronto. " : c.Type == CardType.Item ? (c.Target == "none" ? "Oggetto: assegnalo al tuo Guildmaster. " : "Oggetto: assegnalo a una tua unità. ") + (c.Keywords.Contains("unique") ? "Unique: puoi averne uno solo in gioco. " : "") : "")
                 + (c.Keywords.Contains("first") ? "Solo come prima azione che giochi nel turno. " : "") + Effects(c)
                 + (c.Flashback > 0 ? $" Flashback: puoi rigiocarla dagli scarti pagando {c.Flashback} risorse della gilda {Names.Guild(c.Guild)}; poi esce dal gioco." : "");
         }
@@ -442,7 +442,7 @@ namespace Guilds.Core
                     case "tuck": parts.Add("Poi metti una carta della tua mano in cima o in fondo al mazzo."); break;
                     case "bounceAround": parts.Add("Questa unità e tutte le unità non Guildmaster adiacenti tornano in mano ai proprietari."); break;
                     case "addResource": parts.Add($"Aggiungi {e.Amount} risorsa."); break;
-                    case "produce": parts.Add($"Tap: aggiunge {e.Amount} risorsa {Names.Guild(c.Makes().Value)}. Si tappa anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno."); break;
+                    case "produce": parts.Add($"Tap: aggiunge {e.Amount} risorsa {Names.Guild(c.Makes().Value)}. Si tappa l'oggetto, non l'unità: anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno."); break;
                     case "anyColors": parts.Add($"Tap e sacrificalo: aggiungi {e.Amount} risorse al pool, nei colori che scegli, fino a fine turno."); break;
                     case "modMore":
                         parts.Add(e.Stat == "venomous" ? "Una tua unità che vede il bersaglio ottiene Venomous fino alla fine del prossimo turno." : $"Anche una seconda tua unità in linea di vista ottiene {e.Amount:+#;-#} {StatName(e.Stat)} fino a fine turno."); break;

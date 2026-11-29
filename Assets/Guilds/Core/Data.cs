@@ -26,7 +26,7 @@ namespace Guilds.Core
 
     public class Repo
     {
-        public const string PrototypeVersion = "0.16.0 (M5)";
+        public const string PrototypeVersion = "0.16.1 (M5)";
         public string Root;
         public Dictionary<string, List<CardDef>> CardVersions = new Dictionary<string, List<CardDef>>();
         public List<DeckDef> Decks = new List<DeckDef>();

@@ -242,13 +242,18 @@ namespace Guilds.Unity
             string extra = (u.Venom > 0 ? $"<color=#c0ff60>Veleno ×{u.Venom}</color>  " : "") + (g.Rooted(u) ? "<color=#ff9090>Root</color>  " : "") + (g.AbilityOf(pl) != null ? (u.AbilityUsedTurn == g.Turn ? "Abilità usata" : "Abilità pronta") : "");
             G.Label(new Rect(r.x + 8, y, r.width - 12, 22), extra, tiny); y += 24;
             G.Label(new Rect(r.x + 8, y, r.width - 12, 20), $"Oggetti assegnati: {u.Items.Count}", tiny); y += 20;
-            for (int i = 0; i < u.Items.Count; i++) DrawSmallCard(new Rect(r.x + 8 + i * Mathf.Min(48, (r.width - 70) / Mathf.Max(1, u.Items.Count - 1 + 0.01f)), y, 56, 76), g.Def(u.Items[i]), false);
-            y += 82;
+            // tappare a mano una carta risorsa o un anello mette la risorsa nel pool fino a fine turno (serve, per esempio, a Chromatic Doubling)
+            bool canTap = g.Actor == pl && pl != Ai && HandVisible(pl) && (g.Phase == Phase.Main || g.Phase == Phase.Response);
+            for (int i = 0; i < u.Items.Count; i++)
+            {   // un anello pronto ha il suo tasto T sotto la carta
+                string iid = u.Items[i]; bool spent = p.TappedItems.Contains(iid); float ix = r.x + 8 + i * Mathf.Min(48, (r.width - 70) / Mathf.Max(1, u.Items.Count - 1 + 0.01f));
+                if (canTap && !spent && g.Def(iid).Makes() != null && G.Button(new Rect(ix, y + 78, 40, 18), "T", tinyBtn)) Act(g.TapRing(pl, iid));
+                DrawSmallCard(new Rect(ix, y, 56, 76), g.Def(iid), spent);
+            }
+            y += u.Items.Any(id => g.Def(id).Makes() != null) ? 100 : 82;
             int ready = p.Resources.Count(x => !x.Tapped);
             G.Label(new Rect(r.x + 8, y, r.width - 12, 20), $"Risorse e artefatti: {p.Resources.Count} (pronti {ready}) · T = tappa", tiny); y += 22;
             bool bld = g.Preset.C("buildings") == "si";
-            // tappare a mano una carta risorsa mette la risorsa nel pool fino a fine turno (serve, per esempio, a Chromatic Doubling)
-            bool canTap = g.Actor == pl && pl != Ai && HandVisible(pl) && (g.Phase == Phase.Main || g.Phase == Phase.Response);
             for (int i = 0; i < p.Resources.Count; i++)
             {
                 int bi = i; var rd = g.Def(p.Resources[i].CardId); var rr = new Rect(r.x + 10 + i % 3 * 64, y + i / 3 * 64 + 2, 44, 60);

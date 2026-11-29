@@ -239,15 +239,15 @@ for g, cards in G.items():
 
 # ---------- carte neutre del foglio «Neutral» (29 nov 2026): stanno in ogni mazzo e costano solo risorse generiche ----------
 NSRC = ("fonte esistente", "Cards - new version.xlsx, foglio Neutral")
-RING = ("Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, "
-        "e si tappa lui, anche da solo quando si paga una carta.")
+RING = ("Costo e testo del foglio («Artifact - attachment»). Decisione di Peppe del 29 nov 2026: va assegnato al Guildmaster ed è Unique. "
+        "Si tappa l'anello, non il Guildmaster (D60, stessa data), anche da solo quando si paga una carta.")
 dump(root / "cards" / "neutral.json", [
     card("n_lane_runner", "Lane Runner", "Neutral", "Ally", 0, 1, origin=NSRC, tests="Risorsa generica all'ingresso e ritorno in mano quando è distrutta",
-         why="Valori del foglio. «Add {1}» (notazione dei fogli precedenti) = 1 risorsa generica nel pool, subito. Nei fogli precedenti era una carta gialla (D56).",
+         why="Valori del foglio. «Add {1}» (notazione dei fogli precedenti) = 1 risorsa generica nel pool, subito. Neutra e letta così: confermato da Peppe il 29 nov 2026.",
          attack=1, health=2, range="melee", role="pawn", keywords=["swift"], enters=fx(("addGeneric", 1)), destroyed=fx(("returnHand", 0))),
     card("n_onyx_lotus", "Onyx lotus", "Neutral", "Item", 0, 0, "none", [("anyColors", 3)], NSRC, "Risorse in colori scelti dal giocatore, una volta sola",
-         "Costo e testo del foglio. Resta sul tavolo finché non lo sacrifichi; i tre colori si scelgono in quel momento (D58)."),
-] + [card(f"n_ring_{g.lower()}", f"{g} ring", "Neutral", "Item", 0, 0, "none", [("produce", 1, g)], NSRC, f"Risorsa {names[g][0]} in un mazzo di un'altra gilda", RING)
+         "Costo e testo del foglio. Resta sul tavolo finché non lo sacrifichi, anche nel turno in cui entra; i tre colori si scelgono in quel momento (confermato da Peppe il 29 nov 2026)."),
+] + [card(f"n_ring_{g.lower()}", f"{g} ring", "Neutral", "Item", 0, 0, "none", [("produce", 1, g)], NSRC, f"Risorsa {names[g][0]} in un mazzo di un'altra gilda", RING, keywords=["unique"])
      for g in ("Red", "Yellow", "Green", "Blue")])
 
 HYP = [

@@ -598,7 +598,7 @@ public class NewCardsTests
     public void Carte_neutre_in_ogni_mazzo_Lane_Runner_anelli_e_Onyx_lotus()
     {
         // stanno in ogni mazzo senza la regola di test «carte di ogni gilda», e costano solo risorse generiche
-        var p = R.PresetById("P02"); var d = Json.Clone(R.Deck(GN));
+        var p = Json.Clone(R.PresetById("P02")); p.Choices["mandatoryMove"] = "no"; var d = Json.Clone(R.Deck(GN));
         foreach (var id in new[] { "n_lane_runner", "n_onyx_lotus", "n_ring_red", "n_ring_blue" }) d.Cards.Add(new DeckEntry { Card = id, Count = 2 });
         Assert.Empty(R.ValidateDeck(d, p));
         Assert.Equal(Phase.Over, Bot.Play(R.NewGame(p, d, d, 4), 4).Phase);
@@ -616,13 +616,19 @@ public class NewCardsTests
         pl.Pool[Guild.Green] = 1; Assert.Null(g.WhyNotPlay(0, 0));
         pl.Pool[Guild.Green] = 0; pl.Pool[Guild.Neutral] = 0;
 
-        // anello: resta sul tavolo, pronto, e dà una risorsa del suo colore a un Guildmaster di un'altra gilda
-        pl.Hand = new List<string> { "n_ring_red" };
+        // anello (deciso il 29 nov 2026): è assegnato al Guildmaster, è Unique, e dà una risorsa del suo colore a un Guildmaster di un'altra gilda
+        pl.Hand = new List<string> { "n_ring_red", "n_ring_red", "n_ring_blue" };
         Assert.Null(g.Play(0, 0)); Assert.Null(g.Pass(1));
-        Assert.Single(pl.Resources); Assert.Empty(g.Gm(0).Items);
-        Assert.Equal(1, g.Available(0, Guild.Red));
+        Assert.Empty(pl.Resources); Assert.Equal(new[] { "n_ring_red" }, g.Gm(0).Items); Assert.Empty(g.Gm(0).Mods);
+        Assert.Contains("Unique", g.WhyNotPlay(0, 0));                      // il secondo anello rosso no; quello blu sì
+        Assert.Null(g.Play(0, 1)); Assert.Null(g.Pass(1));
+        Assert.Equal((1, 1), (g.Available(0, Guild.Red), g.Available(0, Guild.Blue)));
         Assert.True(g.CanPay(0, g.Def("r_pocket_bomb")));                   // una carta rossa da 1: si paga tappando l'anello
-        Assert.Null(g.TapResource(0, 0)); Assert.Equal(1, pl.Pool[Guild.Red]); Assert.True(pl.Resources[0].Tapped);
+        pl.Hand = new List<string> { "g_enlarge" }; pl.Pool[Guild.Green] = 1;       // Enlarge costa 1 verde + 1 generica: la generica la paga un anello, tappandosi da solo
+        Assert.Null(g.Play(0, 0, 0)); Assert.Null(g.Pass(1));
+        Assert.Equal(new[] { "n_ring_red" }, pl.TappedItems); Assert.Equal(0, g.Available(0, Guild.Red));
+        Assert.NotNull(g.TapRing(0, "n_ring_red"));                          // già tappato
+        Assert.Null(g.TapRing(0, "n_ring_blue")); Assert.Equal(1, pl.Pool[Guild.Blue]); Assert.False(g.Gm(0).Tapped);   // si tappa l'anello, non il Guildmaster
 
         // Lane Runner distrutto torna in mano (la sconfitta si controlla alla prossima risoluzione)
         runner.Damage = 9; pl.Hand = new List<string> { "n_onyx_lotus" };
@@ -630,14 +636,18 @@ public class NewCardsTests
         Assert.False(runner.Placed); Assert.Contains("n_lane_runner", pl.Hand); Assert.DoesNotContain("n_lane_runner", pl.Discard);
 
         // Onyx lotus: non si conta fra le risorse; tap e sacrificio, poi il giocatore sceglie i tre colori
-        Assert.Equal(2, pl.Resources.Count); int before = g.AvailableTotal(0);
-        Assert.Null(g.TapResource(0, 1));
+        Assert.Single(pl.Resources); int before = g.AvailableTotal(0);
+        Assert.Null(g.TapResource(0, 0));
         Assert.Equal(Phase.Choice, g.Phase); Assert.Equal(12, g.Pending.Cards.Count);
         Assert.NotNull(g.Choose(0, new List<int> { 0, 1 }));                // ne servono tre
         var pick = new List<int> { 0, 1, g.Pending.Cards.IndexOf("res_blue") };
         Assert.Null(g.Choose(0, pick));
-        Assert.Equal(Phase.Main, g.Phase); Assert.Single(pl.Resources); Assert.Contains("n_onyx_lotus", pl.Discard);
-        Assert.Equal((2, 1, before + 3), (pl.Pool[Guild.Green], pl.Pool[Guild.Blue], g.AvailableTotal(0)));
+        Assert.Equal(Phase.Main, g.Phase); Assert.Empty(pl.Resources); Assert.Contains("n_onyx_lotus", pl.Discard);
+        Assert.Equal((2, 2, before + 3), (pl.Pool[Guild.Green], pl.Pool[Guild.Blue], g.AvailableTotal(0)));
+        // all'inizio del proprio turno gli anelli si stappano; il pool si è svuotato a fine turno
+        Assert.Equal(2, pl.TappedItems.Count);
+        Assert.Null(g.EndTurn(0)); g.Pass(1); Assert.Null(g.EndTurn(1)); g.Pass(0);
+        Assert.Equal(0, g.Active); Assert.Empty(pl.TappedItems); Assert.Equal(2, g.AvailableTotal(0));
     }
 
     // ---------- partite complete coi mazzi nuovi: il giocatore automatico usa carte, abilità e scelte senza bloccarsi ----------

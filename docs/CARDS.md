@@ -501,7 +501,7 @@ ENTRA: aggiungi 1 risorsa generica al pool, fino a fine turno (paga solo la part
 DISTRUTTA: torna in mano al proprietario.
 - Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
 - Serve a testare: Risorsa generica all'ingresso e ritorno in mano quando è distrutta
-- Motivazione dei valori: Valori del foglio. «Add {1}» (notazione dei fogli precedenti) = 1 risorsa generica nel pool, subito. Nei fogli precedenti era una carta gialla (D56).
+- Motivazione dei valori: Valori del foglio. «Add {1}» (notazione dei fogli precedenti) = 1 risorsa generica nel pool, subito. Neutra e letta così: confermato da Peppe il 29 nov 2026.
 - Regole richieste: type.Ally, target.none, cost.resources, range.melee, effect.addGeneric, effect.returnHand, keyword.swift
 - Preset compatibili: P02, P02a, P02b, P02c, P03, P03b, P01l-copia1
 
@@ -510,44 +510,44 @@ DISTRUTTA: torna in mano al proprietario.
 - Testo effettivo: Artefatto: resta sul tuo tavolo, pronto. Tap e sacrificalo: aggiungi 3 risorse al pool, nei colori che scegli, fino a fine turno.
 - Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
 - Serve a testare: Risorse in colori scelti dal giocatore, una volta sola
-- Motivazione dei valori: Costo e testo del foglio. Resta sul tavolo finché non lo sacrifichi; i tre colori si scelgono in quel momento (D58).
+- Motivazione dei valori: Costo e testo del foglio. Resta sul tavolo finché non lo sacrifichi, anche nel turno in cui entra; i tre colori si scelgono in quel momento (confermato da Peppe il 29 nov 2026).
 - Regole richieste: type.Item, target.none, effect.anyColors
 - Preset compatibili: P01-9x7, P01, P01b, P01d, P01e, P01g, P01h, P01i, P01j, P01k, P01l, P01m, P01n, P01o, P02, P02a, P02b, P02c, P03, P03a, P03b, P04, P05, P05a, P06, P07, P01l-copia1
 
 ### Red ring
 - ID e versione: `n_ring_red@v1` — Oggetto — costo 0
-- Testo effettivo: Artefatto: resta sul tuo tavolo, pronto. Tap: aggiunge 1 risorsa rossa. Si tappa anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
+- Testo effettivo: Oggetto: assegnalo al tuo Guildmaster. Unique: puoi averne uno solo in gioco. Tap: aggiunge 1 risorsa rossa. Si tappa l'oggetto, non l'unità: anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
 - Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
 - Serve a testare: Risorsa rosso in un mazzo di un'altra gilda
-- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta.
-- Regole richieste: type.Item, target.none, effect.produce
+- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Decisione di Peppe del 29 nov 2026: va assegnato al Guildmaster ed è Unique. Si tappa l'anello, non il Guildmaster (D60, stessa data), anche da solo quando si paga una carta.
+- Regole richieste: type.Item, target.none, effect.produce, keyword.unique
 - Preset compatibili: P01-9x7, P01, P01b, P01d, P01e, P01g, P01h, P01i, P01j, P01k, P01l, P01m, P01n, P01o, P02, P02a, P02b, P02c, P03, P03a, P03b, P04, P05, P05a, P06, P07, P01l-copia1
 
 ### Yellow ring
 - ID e versione: `n_ring_yellow@v1` — Oggetto — costo 0
-- Testo effettivo: Artefatto: resta sul tuo tavolo, pronto. Tap: aggiunge 1 risorsa gialla. Si tappa anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
+- Testo effettivo: Oggetto: assegnalo al tuo Guildmaster. Unique: puoi averne uno solo in gioco. Tap: aggiunge 1 risorsa gialla. Si tappa l'oggetto, non l'unità: anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
 - Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
 - Serve a testare: Risorsa giallo in un mazzo di un'altra gilda
-- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta.
-- Regole richieste: type.Item, target.none, effect.produce
+- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Decisione di Peppe del 29 nov 2026: va assegnato al Guildmaster ed è Unique. Si tappa l'anello, non il Guildmaster (D60, stessa data), anche da solo quando si paga una carta.
+- Regole richieste: type.Item, target.none, effect.produce, keyword.unique
 - Preset compatibili: P01-9x7, P01, P01b, P01d, P01e, P01g, P01h, P01i, P01j, P01k, P01l, P01m, P01n, P01o, P02, P02a, P02b, P02c, P03, P03a, P03b, P04, P05, P05a, P06, P07, P01l-copia1
 
 ### Green ring
 - ID e versione: `n_ring_green@v1` — Oggetto — costo 0
-- Testo effettivo: Artefatto: resta sul tuo tavolo, pronto. Tap: aggiunge 1 risorsa verde. Si tappa anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
+- Testo effettivo: Oggetto: assegnalo al tuo Guildmaster. Unique: puoi averne uno solo in gioco. Tap: aggiunge 1 risorsa verde. Si tappa l'oggetto, non l'unità: anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
 - Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
 - Serve a testare: Risorsa verde in un mazzo di un'altra gilda
-- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta.
-- Regole richieste: type.Item, target.none, effect.produce
+- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Decisione di Peppe del 29 nov 2026: va assegnato al Guildmaster ed è Unique. Si tappa l'anello, non il Guildmaster (D60, stessa data), anche da solo quando si paga una carta.
+- Regole richieste: type.Item, target.none, effect.produce, keyword.unique
 - Preset compatibili: P01-9x7, P01, P01b, P01d, P01e, P01g, P01h, P01i, P01j, P01k, P01l, P01m, P01n, P01o, P02, P02a, P02b, P02c, P03, P03a, P03b, P04, P05, P05a, P06, P07, P01l-copia1
 
 ### Blue ring
 - ID e versione: `n_ring_blue@v1` — Oggetto — costo 0
-- Testo effettivo: Artefatto: resta sul tuo tavolo, pronto. Tap: aggiunge 1 risorsa blu. Si tappa anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
+- Testo effettivo: Oggetto: assegnalo al tuo Guildmaster. Unique: puoi averne uno solo in gioco. Tap: aggiunge 1 risorsa blu. Si tappa l'oggetto, non l'unità: anche da solo per pagare, come una carta risorsa, e si stappa all'inizio del tuo turno.
 - Origine: fonte esistente — Cards - new version.xlsx, foglio Neutral
 - Serve a testare: Risorsa blu in un mazzo di un'altra gilda
-- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Lettura del 29 nov 2026, da confermare (D57): resta sul tavolo di chi lo gioca, non su un'unità, e si tappa lui, anche da solo quando si paga una carta.
-- Regole richieste: type.Item, target.none, effect.produce
+- Motivazione dei valori: Costo e testo del foglio («Artifact - attachment»). Decisione di Peppe del 29 nov 2026: va assegnato al Guildmaster ed è Unique. Si tappa l'anello, non il Guildmaster (D60, stessa data), anche da solo quando si paga una carta.
+- Regole richieste: type.Item, target.none, effect.produce, keyword.unique
 - Preset compatibili: P01-9x7, P01, P01b, P01d, P01e, P01g, P01h, P01i, P01j, P01k, P01l, P01m, P01n, P01o, P02, P02a, P02b, P02c, P03, P03a, P03b, P04, P05, P05a, P06, P07, P01l-copia1
 
 ## Gilda rossa
